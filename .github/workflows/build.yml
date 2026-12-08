@@ -1,0 +1,19 @@
+name: Build repo
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['repo/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 generate_repo.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add repo
+          git diff --cached --quiet || (git commit -m "Aggiorna repo" && git push)
