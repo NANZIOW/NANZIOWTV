@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="repository.nanziow" name="NANZIOW TV Repository" version="1.0.0" provider-name="NANZIOW">
+  <extension point="xbmc.addon.repository" name="NANZIOW TV Repository">
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/repo/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/repo/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/repo/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="it_IT">Repository di NANZIOW TV</summary>
+    <description lang="it_IT">Installa e aggiorna automaticamente gli addon di NANZIOW.</description>
+    <platform>all</platform>
+  </extension>
+</addon>
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.0.0" provider-name="NANZIOW">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+    <import addon="plugin.video.mandrakodi"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="main.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="it_IT">Addon video che usa le fonti di MandraKodi</summary>
+    <description lang="it_IT">Mostra categorie e fonti di MandraKodi nel menu di NANZIOW TV.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+  </extension>
+</addon>
+</addons>
