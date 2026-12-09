@@ -87,16 +87,14 @@ def leggi_directory(percorso):
 
 
 def normalizza(el):
-    art = dict(el.get("art") or {})
-    if el.get("thumbnail"):
-        art.setdefault("thumb", el["thumbnail"])
-    return {
-        "label": el.get("label") or el.get("title") or "?",
-        "path": el["file"],
-        "folder": el.get("filetype") == "directory",
-        "art": art,
-        "plot": el.get("plot", ""),
-    }
+    # Teniamo solo miniatura e icona: lo sfondo (fanart) di MandraKodi non viene copiato
+    orig = el.get("art") or {}
+    art = {}
+    thumb = orig.get("thumb") or el.get("thumbnail")
+    if thumb:
+        art["thumb"] = thumb
+    if orig.get("icon"):
+        art["icon"] = orig["icon"]
 
 
 # ---------- Costruzione delle voci ----------
