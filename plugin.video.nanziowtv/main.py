@@ -19,7 +19,7 @@ PROFILO = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
 FILE_MIEI = os.path.join(PROFILO, "miei_contenuti.json")
 TITOLO = "NANZIOW TV"
 
-# Voci fisse del menu: vengono cercate per nome dentro MandraKodi
+# Voci fisse del menu: (nome mostrato, nome della cartella da cercare dentro MandraKodi)
 VOCI_FISSE = [
     ("PARTITE DEL GIORNO", "LAST MINUTE"),
     ("SKY SPORT", "SKY (M3U8)"),
@@ -203,54 +203,4 @@ def mostra_miei():
     xbmcplugin.setContent(HANDLE, "videos")
     for v in lista:
         aggiungi_voce(v, "miei")
-    xbmcplugin.endOfDirectory(HANDLE)
-
-
-def menu_principale():
-    sorgente = id_sorgente()
-    if not sorgente:
-        xbmcgui.Dialog().ok(TITOLO, "Imposta l'ID dell'addon sorgente nelle impostazioni.")
-        ADDON.openSettings()
-        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-        return
-        voci = [(etichetta, build_url(action="voce", nome=cerca)) for etichetta, cerca in VOCI_FISSE]
-    voci.append(("I miei contenuti", build_url(action="miei")))
-    voci.append(("Sfoglia MandraKodi", build_url(action="dir", path="plugin://{}/".format(sorgente))))
-    for nome, url in voci:
-        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label=nome), True)
-    xbmcplugin.endOfDirectory(HANDLE)
-
-
-def riproduci(percorso):
-    xbmcplugin.setResolvedUrl(HANDLE, True, listitem=xbmcgui.ListItem(path=percorso))
-
-
-def router(paramstring):
-    params = dict(parse_qsl(paramstring))
-    action = params.get("action")
-    try:
-        if action == "play":
-            riproduci(params["path"])
-        elif action == "dir":
-            mostra_sfoglia(params["path"])
-        elif action == "voce":
-            mostra_voce_fissa(params["nome"])
-        elif action == "miei":
-            mostra_miei()
-        elif action == "add":
-            aggiungi(params)
-        elif action == "rimuovi":
-            rimuovi(params["path"])
-        else:
-            menu_principale()
-    except Exception as e:
-        log("ERRORE in '{}':\n{}".format(action, traceback.format_exc()), xbmc.LOGERROR)
-        avviso("Errore: {}".format(e)[:90], xbmcgui.NOTIFICATION_ERROR)
-        try:
-            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-        except Exception:
-            pass
-
-
-if __name__ == "__main__":
-    router(sys.argv[2][1:])
+    xbmcplugin.endOfDirectory(HANDLE
