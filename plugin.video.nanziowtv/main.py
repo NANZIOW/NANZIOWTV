@@ -20,7 +20,10 @@ FILE_MIEI = os.path.join(PROFILO, "miei_contenuti.json")
 TITOLO = "NANZIOW TV"
 
 # Voci fisse del menu: vengono cercate per nome dentro MandraKodi
-VOCI_FISSE = ["PARTITE DEL GIORNO", "SKY SPORT"]
+VOCI_FISSE = [
+    ("PARTITE DEL GIORNO", "LAST MINUTE"),
+    ("SKY SPORT", "SKY (M3U8)"),
+]
 
 
 def log(testo, livello=xbmc.LOGINFO):
@@ -210,7 +213,7 @@ def menu_principale():
         ADDON.openSettings()
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
-    voci = [(nome, build_url(action="voce", nome=nome)) for nome in VOCI_FISSE]
+        voci = [(etichetta, build_url(action="voce", nome=cerca)) for etichetta, cerca in VOCI_FISSE]
     voci.append(("I miei contenuti", build_url(action="miei")))
     voci.append(("Sfoglia MandraKodi", build_url(action="dir", path="plugin://{}/".format(sorgente))))
     for nome, url in voci:
