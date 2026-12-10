@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
+import re
 import json
+import traceback
 from urllib.parse import urlencode, parse_qsl
 
 import xbmc
@@ -17,6 +19,13 @@ PROFILO = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
 FILE_MIEI = os.path.join(PROFILO, "miei_contenuti.json")
 TITOLO = "NANZIOW TV"
 
+# Voci fisse del menu: vengono cercate per nome dentro MandraKodi
+VOCI_FISSE = ["PARTITE DEL GIORNO", "SKY SPORT"]
+
+
+def log(testo, livello=xbmc.LOGINFO):
+    xbmc.log("[nanziowtv] {}".format(testo), livello)
+
 
 def id_sorgente():
     return ADDON.getSetting("addon_sorgente").strip()
@@ -28,6 +37,11 @@ def build_url(**params):
 
 def avviso(testo, icona=xbmcgui.NOTIFICATION_INFO):
     xbmcgui.Dialog().notification(TITOLO, testo, icona)
+
+
+def pulisci(testo):
+    """Toglie i tag colore/grassetto di Kodi e rende minuscolo, per confrontare i nomi."""
+    return re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "").strip().lower()
 
 
 # ---------- I miei contenuti (salvati su file) ----------
@@ -81,9 +95,11 @@ def leggi_directory(percorso):
     }
     risposta = json.loads(xbmc.executeJSONRPC(json.dumps(richiesta)))
     if "error" in risposta:
-        xbmc.log("[nanziowtv] errore JSON-RPC: {}".format(risposta["error"]), xbmc.LOGERROR)
+        log("errore JSON-RPC su {}: {}".format(percorso, risposta["error"]), xbmc.LOGERROR)
         return None
-    return risposta.get("result", {}).get("files", [])
+    elementi = risposta.get("result", {}).get("files", []) or []
+    log("letti {} elementi da {}".format(len(elementi), percorso))
+    return elementi
 
 
 def normalizza(el):
@@ -92,9 +108,35 @@ def normalizza(el):
     art = {}
     thumb = orig.get("thumb") or el.get("thumbnail")
     if thumb:
-        art["thumb"] = thumb
+        art["thumb"] = str(thumb)
     if orig.get("icon"):
-        art["icon"] = orig["icon"]
+        art["icon"] = str(orig["icon"])
+    return {
+        "label": el.get("label") or el.get("title") or "?",
+        "path": el["file"],
+        "folder": el.get("filetype") == "directory",
+        "art": art,
+        "plot": el.get("plot", ""),
+    }
+
+
+def trova_cartella(radice, nome, max_letture=25):
+    """Cerca per nome una cartella dentro l'addon sorgente (ricerca per livelli)."""
+    cercato = pulisci(nome)
+    coda = [radice]
+    viste = set()
+    while coda and len(viste) < max_letture:
+        percorso = coda.pop(0)
+        if percorso in viste:
+            continue
+        viste.add(percorso)
+        elementi = leggi_directory(percorso) or []
+        cartelle = [el for el in elementi if el.get("filetype") == "directory" and el.get("file")]
+        for el in cartelle:
+            if cercato in pulisci(el.get("label") or el.get("title")):
+                return el["file"]
+        coda.extend(el["file"] for el in cartelle)
+    return None
 
 
 # ---------- Costruzione delle voci ----------
@@ -132,8 +174,23 @@ def mostra_sfoglia(percorso):
         return
     xbmcplugin.setContent(HANDLE, "videos")
     for el in elementi:
-        aggiungi_voce(normalizza(el), "sfoglia")
+        try:
+            aggiungi_voce(normalizza(el), "sfoglia")
+        except Exception:
+            # una voce difettosa non deve bloccare tutte le altre
+            log("voce saltata {}:\n{}".format(el, traceback.format_exc()), xbmc.LOGERROR)
     xbmcplugin.endOfDirectory(HANDLE)
+
+
+def mostra_voce_fissa(nome):
+    sorgente = id_sorgente()
+    avviso("Cerco {}...".format(nome))
+    trovata = trova_cartella("plugin://{}/".format(sorgente), nome)
+    if not trovata:
+        avviso("'{}' non trovata in MandraKodi".format(nome), xbmcgui.NOTIFICATION_ERROR)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    mostra_sfoglia(trovata)
 
 
 def mostra_miei():
@@ -153,10 +210,9 @@ def menu_principale():
         ADDON.openSettings()
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
-    voci = [
-        ("I miei contenuti", build_url(action="miei")),
-        ("Sfoglia MandraKodi", build_url(action="dir", path="plugin://{}/".format(sorgente))),
-    ]
+    voci = [(nome, build_url(action="voce", nome=nome)) for nome in VOCI_FISSE]
+    voci.append(("I miei contenuti", build_url(action="miei")))
+    voci.append(("Sfoglia MandraKodi", build_url(action="dir", path="plugin://{}/".format(sorgente))))
     for nome, url in voci:
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label=nome), True)
     xbmcplugin.endOfDirectory(HANDLE)
@@ -169,18 +225,28 @@ def riproduci(percorso):
 def router(paramstring):
     params = dict(parse_qsl(paramstring))
     action = params.get("action")
-    if action == "play":
-        riproduci(params["path"])
-    elif action == "dir":
-        mostra_sfoglia(params["path"])
-    elif action == "miei":
-        mostra_miei()
-    elif action == "add":
-        aggiungi(params)
-    elif action == "rimuovi":
-        rimuovi(params["path"])
-    else:
-        menu_principale()
+    try:
+        if action == "play":
+            riproduci(params["path"])
+        elif action == "dir":
+            mostra_sfoglia(params["path"])
+        elif action == "voce":
+            mostra_voce_fissa(params["nome"])
+        elif action == "miei":
+            mostra_miei()
+        elif action == "add":
+            aggiungi(params)
+        elif action == "rimuovi":
+            rimuovi(params["path"])
+        else:
+            menu_principale()
+    except Exception as e:
+        log("ERRORE in '{}':\n{}".format(action, traceback.format_exc()), xbmc.LOGERROR)
+        avviso("Errore: {}".format(e)[:90], xbmcgui.NOTIFICATION_ERROR)
+        try:
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
