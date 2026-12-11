@@ -119,7 +119,74 @@ def menu():
     for etichetta, cerca, dentro in VOCI_FISSE:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="tools"),
+                                xbmcgui.ListItem(label="[COLOR green]TOOLS[/COLOR]"), True)
     xbmcplugin.endOfDirectory(HANDLE)
+
+
+def menu_tools():
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="speedtest"),
+                                xbmcgui.ListItem(label="SPEED TEST"), True)
+    xbmcplugin.endOfDirectory(HANDLE)
+
+
+def speedtest():
+    import time
+    import urllib.request
+    FERMATI.set()  # ferma il chiudi-finestre, cosi' il risultato resta a schermo
+    barra = xbmcgui.DialogProgress()
+    barra.create("SPEED TEST", "Misuro la latenza...")
+    ping = download = upload = None
+    try:
+        headers = {"User-Agent": "Mozilla/5.0"}
+        base = "https://speed.cloudflare.com/"
+        # latenza: tempo per ricevere i primi byte di una richiesta minuscola
+        tempi = []
+        for _ in range(3):
+            t0 = time.time()
+            urllib.request.urlopen(urllib.request.Request(base + "__down?bytes=1", headers=headers), timeout=10).read()
+            tempi.append((time.time() - t0) * 1000)
+        ping = min(tempi)
+        # download: scarica fino a 8 secondi
+        barra.update(25, "Misuro il download...")
+        t0 = time.time()
+        letti = 0
+        risposta = urllib.request.urlopen(
+            urllib.request.Request(base + "__down?bytes=100000000", headers=headers), timeout=15)
+        while time.time() - t0 < 8:
+            if barra.iscanceled():
+                break
+            blocco = risposta.read(65536)
+            if not blocco:
+                break
+            letti += len(blocco)
+        durata = max(time.time() - t0, 0.001)
+        download = letti * 8 / durata / 1e6
+        risposta.close()
+        # upload: invia 8 MB
+        if not barra.iscanceled():
+            barra.update(65, "Misuro l'upload...")
+            dati = b"0" * 8000000
+            t0 = time.time()
+            urllib.request.urlopen(urllib.request.Request(
+                base + "__up", data=dati, headers=headers, method="POST"), timeout=30).read()
+            upload = len(dati) * 8 / max(time.time() - t0, 0.001) / 1e6
+    except Exception:
+        xbmc.log("[nanziowtv] speedtest:\n" + traceback.format_exc(), xbmc.LOGERROR)
+    finally:
+        barra.close()
+    righe = []
+    righe.append("Latenza: {:.0f} ms".format(ping) if ping is not None else "Latenza: non disponibile")
+    righe.append("Download: {:.1f} Mbps".format(download) if download is not None else "Download: non disponibile")
+    righe.append("Upload: {:.1f} Mbps".format(upload) if upload is not None else "Upload: non disponibile")
+    xbmcgui.Dialog().ok("SPEED TEST", "\n".join(righe))
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="speedtest"),
+                                xbmcgui.ListItem(label="Rifai il test"), True)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+import threading
+FERMATI = threading.Event()
 
 
 def chiudi_dialoghi(fermati):
@@ -134,13 +201,11 @@ def chiudi_dialoghi(fermati):
 
 
 def router(paramstring):
-    import threading
-    fermati = threading.Event()
-    threading.Thread(target=chiudi_dialoghi, args=(fermati,), daemon=True).start()
+    threading.Thread(target=chiudi_dialoghi, args=(FERMATI,), daemon=True).start()
     try:
         _router(paramstring)
     finally:
-        fermati.set()
+        FERMATI.set()
 
 
 def _router(paramstring):
@@ -152,6 +217,10 @@ def _router(paramstring):
             xbmcplugin.setResolvedUrl(HANDLE, True, listitem=xbmcgui.ListItem(path=percorso))
         elif action == "dir":
             mostra(params["path"])
+        elif action == "tools":
+            menu_tools()
+        elif action == "speedtest":
+            speedtest()
         elif action == "voce":
             mostra_voce(params["nome"], params.get("dentro", ""))
         else:
