@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NANZIOW TV - crea accesso</title>
+<style>
+body{font-family:-apple-system,Arial,sans-serif;background:#111;color:#eee;padding:20px;max-width:480px;margin:auto}
+input,textarea,button{width:100%;box-sizing:border-box;font-size:18px;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #444;background:#222;color:#fff}
+button{background:#1a7f37;border:0;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>NANZIOW TV - crea accesso</h2>
+<p>Scrivi username e password della persona. Il calcolo avviene sul tuo telefono: la password non viene inviata a nessuno.</p>
+<input id="u" placeholder="username (senza due punti)" autocapitalize="none" autocorrect="off">
+<input id="p" placeholder="password">
+<button onclick="genera()">Crea riga</button>
+<p>Copia questa riga e incollala nel file utenti.txt su GitHub:</p>
+<textarea id="out" rows="4" readonly></textarea>
+<script>
+async function genera() {
+  const u = document.getElementById('u').value.trim().toLowerCase();
+  const p = document.getElementById('p').value;
+  const out = document.getElementById('out');
+  if (!u || !p) { out.value = 'Scrivi username e password.'; return; }
+  if (u.indexOf(':') >= 0) { out.value = 'Lo username non puo contenere i due punti.'; return; }
+  const dati = new TextEncoder().encode('NZW-8f3a1c7e:' + u + ':' + p);
+  const buf = await crypto.subtle.digest('SHA-256', dati);
+  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  out.value = u + ':' + hex;
+}
+</script>
+</body>
+</html>
