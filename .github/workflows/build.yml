@@ -1,11 +1,17 @@
+
 name: Build repo
+
 on:
   push:
     branches: [main]
-    paths-ignore: ['repo/**']
+    paths-ignore:
+      - 'repo/**'
+      - 'repository.zip'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,5 +21,5 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add repo
+          git add repo repository.zip
           git diff --cached --quiet || (git commit -m "Aggiorna repo" && git push)
