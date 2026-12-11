@@ -115,22 +115,29 @@ def mostra_voce(nome, dentro=""):
     mostra(trovata)
 
 
+TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
+              ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
+
+
+def separatore(testo):
+    xbmcplugin.addDirectoryItem(
+        HANDLE, build_url(action="nulla"),
+        xbmcgui.ListItem(label="[COLOR yellow][B]__________ {} __________[/B][/COLOR]".format(testo)), True)
+
+
 def menu():
+    separatore("LIVE")
     for etichetta, cerca, dentro in VOCI_FISSE:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
-    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="tools"),
-                                xbmcgui.ListItem(label="[COLOR green]TOOLS[/COLOR]"), True)
-    xbmcplugin.endOfDirectory(HANDLE)
+    separatore("TOOLS")
+    for etichetta, azione in TOOLS_VOCI:
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), xbmcgui.ListItem(label=etichetta), True)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
 def menu_tools():
-    voci = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
-            ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
-    for etichetta, azione in voci:
-        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione),
-                                    xbmcgui.ListItem(label=etichetta), True)
-    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+    menu()
 
 
 def risultato(titolo, testo):
@@ -413,6 +420,9 @@ def _router(paramstring):
     params = dict(parse_qsl(paramstring))
     action = params.get("action")
     try:
+        if action == "nulla":
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
+            return
         if action != "play" and not accesso_ok():
             xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
             return
