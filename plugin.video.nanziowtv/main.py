@@ -259,6 +259,118 @@ import threading
 FERMATI = threading.Event()
 
 
+# --- ACCESSO CON USERNAME E PASSWORD -------------------------------------
+# L'elenco degli utenti autorizzati e' nel file utenti.txt del repository GitHub.
+# Per togliere l'accesso a una persona basta cancellare la sua riga da quel file.
+URL_UTENTI = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/utenti.txt"
+SALE = "NZW-8f3a1c7e"
+MINUTI_CONTROLLO = 10      # ogni quanto riverifica online che l'utente sia ancora abilitato
+ORE_SENZA_RETE = 24        # per quanto tempo funziona se internet o GitHub non rispondono
+
+
+def calcola_hash(utente, password):
+    import hashlib
+    testo = "{}:{}:{}".format(SALE, utente.strip().lower(), password)
+    return hashlib.sha256(testo.encode("utf-8")).hexdigest()
+
+
+def file_stato():
+    import os
+    import xbmcvfs
+    cartella = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
+    if not os.path.isdir(cartella):
+        os.makedirs(cartella)
+    return os.path.join(cartella, "accesso.json")
+
+
+def leggi_stato():
+    try:
+        with open(file_stato(), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def scrivi_stato(stato):
+    try:
+        with open(file_stato(), "w", encoding="utf-8") as f:
+            json.dump(stato, f)
+    except Exception:
+        xbmc.log("[nanziowtv] stato:\n" + traceback.format_exc(), xbmc.LOGERROR)
+
+
+def scarica_utenti():
+    # restituisce {utente: hash}, oppure None se non riesce a scaricare l'elenco
+    import time
+    import urllib.request
+    try:
+        req = urllib.request.Request("{}?t={}".format(URL_UTENTI, int(time.time())),
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        testo = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
+    except Exception:
+        xbmc.log("[nanziowtv] utenti:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        return None
+    utenti = {}
+    for riga in testo.splitlines():
+        riga = riga.strip()
+        if not riga or riga.startswith("#") or ":" not in riga:
+            continue
+        nome, codice = riga.split(":", 1)
+        utenti[nome.strip().lower()] = codice.strip().lower()
+    return utenti
+
+
+def messaggio(testo):
+    FERMATI.set()  # ferma il chiudi-finestre, cosi' il messaggio resta a schermo
+    xbmcgui.Dialog().ok(TITOLO, testo)
+
+
+def login():
+    import time
+    for _ in range(3):
+        utente = xbmcgui.Dialog().input("Username", type=xbmcgui.INPUT_ALPHANUM).strip().lower()
+        if not utente:
+            return False
+        password = xbmcgui.Dialog().input("Password", type=xbmcgui.INPUT_ALPHANUM,
+                                          option=xbmcgui.ALPHANUM_HIDE_INPUT)
+        if not password:
+            return False
+        utenti = scarica_utenti()
+        if utenti is None:
+            messaggio("Impossibile controllare l'accesso. Verifica la connessione a internet e riprova.")
+            return False
+        codice = calcola_hash(utente, password)
+        if utenti.get(utente) == codice:
+            scrivi_stato({"utente": utente, "codice": codice, "ultimo_ok": time.time()})
+            return True
+        messaggio("Username o password non corretti.")
+    return False
+
+
+def accesso_ok():
+    import time
+    stato = leggi_stato()
+    if not stato.get("utente") or not stato.get("codice"):
+        return login()
+    adesso = time.time()
+    ultimo = float(stato.get("ultimo_ok", 0))
+    if adesso - ultimo < MINUTI_CONTROLLO * 60:
+        return True
+    utenti = scarica_utenti()
+    if utenti is None:
+        if adesso - ultimo < ORE_SENZA_RETE * 3600:
+            return True
+        messaggio("Impossibile controllare l'accesso. Collegati a internet e riprova.")
+        return False
+    if utenti.get(stato["utente"]) == stato["codice"]:
+        stato["ultimo_ok"] = adesso
+        scrivi_stato(stato)
+        return True
+    scrivi_stato({})
+    messaggio("Accesso non piu' valido. Contatta chi ti ha dato l'addon.")
+    return False
+
+
 def chiudi_dialoghi(fermati):
     # chiude da solo i messaggi OK di MandraKodi (es. "Cerca il gruppo su Telegram")
     while not fermati.is_set():
@@ -282,6 +394,9 @@ def _router(paramstring):
     params = dict(parse_qsl(paramstring))
     action = params.get("action")
     try:
+        if action != "play" and not accesso_ok():
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+            return
         if action == "play":
             percorso = params["path"]
             xbmcplugin.setResolvedUrl(HANDLE, True, listitem=xbmcgui.ListItem(path=percorso))
