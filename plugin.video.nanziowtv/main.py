@@ -125,9 +125,82 @@ def menu():
 
 
 def menu_tools():
-    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="speedtest"),
-                                xbmcgui.ListItem(label="SPEED TEST"), True)
-    xbmcplugin.endOfDirectory(HANDLE)
+    voci = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
+            ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
+    for etichetta, azione in voci:
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione),
+                                    xbmcgui.ListItem(label=etichetta), True)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def risultato(titolo, testo):
+    FERMATI.set()  # ferma il chiudi-finestre, cosi' il risultato resta a schermo
+    xbmcgui.Dialog().ok(titolo, testo)
+    menu_tools()
+
+
+def mostra_ip():
+    import json as _json
+    import urllib.request
+    locale = xbmc.getInfoLabel("Network.IPAddress") or "non disponibile"
+    righe = []
+    try:
+        req = urllib.request.Request("https://ipinfo.io/json", headers={"User-Agent": "Mozilla/5.0"})
+        dati = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
+        righe.append("IP pubblico: {}".format(dati.get("ip", "?")))
+        posto = ", ".join(x for x in (dati.get("city"), dati.get("region"), dati.get("country")) if x)
+        if posto:
+            righe.append("Posizione: {}".format(posto))
+        if dati.get("org"):
+            righe.append("Provider: {}".format(dati["org"]))
+    except Exception:
+        xbmc.log("[nanziowtv] ip:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        righe.append("IP pubblico: non disponibile (controlla la connessione)")
+    righe.append("IP locale: {}".format(locale))
+    risultato("MOSTRA IP", "\n".join(righe))
+
+
+def mostra_dns():
+    dns1 = xbmc.getInfoLabel("Network.DNS1Address")
+    dns2 = xbmc.getInfoLabel("Network.DNS2Address")
+    gateway = xbmc.getInfoLabel("Network.GatewayAddress")
+    if not dns1 and not dns2:
+        righe = ["DNS non disponibile su questo dispositivo.",
+                 "Alcuni dispositivi (per esempio Android) non lo comunicano a Kodi."]
+    else:
+        righe = ["DNS primario: {}".format(dns1 or "-"),
+                 "DNS secondario: {}".format(dns2 or "-")]
+    if gateway:
+        righe.append("Router (gateway): {}".format(gateway))
+    risultato("MOSTRA DNS", "\n".join(righe))
+
+
+def pulisci_cache():
+    import os
+    import xbmcvfs
+    if not xbmcgui.Dialog().yesno(
+            "PULISCI CACHE",
+            "Cancello le miniature salvate e i vecchi pacchetti scaricati.\n"
+            "Le immagini si riscaricano da sole. Continuare?"):
+        menu_tools()
+        return
+    cartelle = ["special://thumbnails/", "special://home/addons/packages/"]
+    file_tolti = 0
+    byte_tolti = 0
+    for cartella in cartelle:
+        radice = xbmcvfs.translatePath(cartella)
+        for base, _dirs, files in os.walk(radice):
+            for nome in files:
+                percorso = os.path.join(base, nome)
+                try:
+                    dimensione = os.path.getsize(percorso)
+                    os.remove(percorso)
+                    file_tolti += 1
+                    byte_tolti += dimensione
+                except Exception:
+                    pass
+    risultato("PULISCI CACHE", "Fatto.\nFile eliminati: {}\nSpazio liberato: {:.1f} MB\n"
+              "Se le immagini non tornano, riavvia Kodi.".format(file_tolti, byte_tolti / 1048576.0))
 
 
 def speedtest():
@@ -179,10 +252,7 @@ def speedtest():
     righe.append("Latenza: {:.0f} ms".format(ping) if ping is not None else "Latenza: non disponibile")
     righe.append("Download: {:.1f} Mbps".format(download) if download is not None else "Download: non disponibile")
     righe.append("Upload: {:.1f} Mbps".format(upload) if upload is not None else "Upload: non disponibile")
-    xbmcgui.Dialog().ok("SPEED TEST", "\n".join(righe))
-    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="speedtest"),
-                                xbmcgui.ListItem(label="Rifai il test"), True)
-    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+    risultato("SPEED TEST", "\n".join(righe))
 
 
 import threading
@@ -221,6 +291,12 @@ def _router(paramstring):
             menu_tools()
         elif action == "speedtest":
             speedtest()
+        elif action == "ip":
+            mostra_ip()
+        elif action == "dns":
+            mostra_dns()
+        elif action == "cache":
+            pulisci_cache()
         elif action == "voce":
             mostra_voce(params["nome"], params.get("dentro", ""))
         else:
