@@ -37,7 +37,8 @@ def avviso(testo, errore=False):
 
 
 def pulisci(testo):
-    return re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "").strip().lower()
+    senza_tag = re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "")
+    return re.sub(r"\s+", "", senza_tag).lower()
 
 
 def leggi_directory(percorso):
@@ -100,9 +101,13 @@ def mostra(percorso):
 
 def mostra_voce(nome, dentro=""):
     radice = "plugin://{}/".format(sorgente())
+    trovata = None
     if dentro:
-        radice = trova_cartella(radice, dentro)
-    trovata = trova_cartella(radice, nome) if radice else None
+        cartella = trova_cartella(radice, dentro, 40)
+        if cartella:
+            trovata = trova_cartella(cartella, nome, 40)
+    if not trovata:
+        trovata = trova_cartella(radice, nome, 90)
     if not trovata:
         avviso("'{}' non trovata in MandraKodi".format(nome), True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
