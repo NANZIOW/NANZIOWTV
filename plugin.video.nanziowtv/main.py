@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+ # -*- coding: utf-8 -*-
 import sys
 import re
 import json
@@ -109,7 +109,7 @@ def mostra_voce(nome):
 def menu():
     for etichetta, cerca in VOCI_FISSE:
         url = build_url(action="voce", nome=cerca)
-        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label=etichetta), True)
+        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
     xbmcplugin.endOfDirectory(HANDLE)
 
 
