@@ -70,7 +70,7 @@ def trova_cartella(radice, nome, max_letture=25):
     return None
 
 
-def mostra(percorso):
+   def mostra(percorso):
     elementi = leggi_directory(percorso)
     if elementi is None:
         avviso("Impossibile leggere MandraKodi", True)
@@ -98,7 +98,6 @@ def mostra(percorso):
 
 
 def mostra_voce(nome):
-    avviso("Cerco {}...".format(nome))
     trovata = trova_cartella("plugin://{}/".format(sorgente()), nome)
     if not trovata:
         avviso("'{}' non trovata in MandraKodi".format(nome), True)
@@ -114,7 +113,28 @@ def menu():
     xbmcplugin.endOfDirectory(HANDLE)
 
 
+def chiudi_dialoghi(fermati):
+    # chiude da solo i messaggi OK di MandraKodi (es. "Cerca il gruppo su Telegram")
+    while not fermati.is_set():
+        try:
+            if xbmc.getCondVisibility("Window.IsActive(okdialog)"):
+                xbmc.executebuiltin("Dialog.Close(okdialog,true)")
+        except Exception:
+            pass
+        xbmc.sleep(100)
+
+
 def router(paramstring):
+    import threading
+    fermati = threading.Event()
+    threading.Thread(target=chiudi_dialoghi, args=(fermati,), daemon=True).start()
+    try:
+        _router(paramstring)
+    finally:
+        fermati.set()
+
+
+def _router(paramstring):
     params = dict(parse_qsl(paramstring))
     action = params.get("action")
     try:
@@ -138,4 +158,4 @@ def router(paramstring):
 
 
 if __name__ == "__main__":
-    router(sys.argv[2][1:])
+    router(sys.argv[2][1:]) 
