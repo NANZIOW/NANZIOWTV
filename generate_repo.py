@@ -54,3 +54,17 @@ repository_zip = os.path.join(
 )
 
 shutil.copy2(repository_zip, os.path.join(ROOT, "repository.zip"))
+# Crea una pagina navigabile per Kodi
+index_path = os.path.join(OUT, "repository.nanziow", "index.html")
+
+with open(index_path, "w", encoding="utf-8") as f:
+    f.write(f"""<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>NANZIOW Repository</title></head>
+<body>
+<a href="repository.nanziow-{repository_version}.zip">
+repository.nanziow-{repository_version}.zip
+</a>
+</body>
+</html>
+""")
