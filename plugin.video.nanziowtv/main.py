@@ -1,4 +1,4 @@
- # -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import sys
 import re
 import json
@@ -15,10 +15,11 @@ HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
 TITOLO = "NANZIOW TV"
 
-# (nome mostrato, nome della cartella da cercare dentro MandraKodi)
+# (nome mostrato, nome della cartella da cercare, cartella dentro cui cercarla)
 VOCI_FISSE = [
-    ("PARTITE DEL GIORNO", "LAST MINUTE"),
-    ("SKY SPORT", "SKY (M3U8)"),
+    ("PARTITE DEL GIORNO", "LAST MINUTE", ""),
+    ("SKY SPORT", "SKY (M3U8)", ""),
+    ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
 ]
 
 
@@ -97,8 +98,11 @@ def mostra(percorso):
     xbmcplugin.endOfDirectory(HANDLE)
 
 
-def mostra_voce(nome):
-    trovata = trova_cartella("plugin://{}/".format(sorgente()), nome)
+def mostra_voce(nome, dentro=""):
+    radice = "plugin://{}/".format(sorgente())
+    if dentro:
+        radice = trova_cartella(radice, dentro)
+    trovata = trova_cartella(radice, nome) if radice else None
     if not trovata:
         avviso("'{}' non trovata in MandraKodi".format(nome), True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
@@ -107,8 +111,8 @@ def mostra_voce(nome):
 
 
 def menu():
-    for etichetta, cerca in VOCI_FISSE:
-        url = build_url(action="voce", nome=cerca)
+    for etichetta, cerca, dentro in VOCI_FISSE:
+        url = build_url(action="voce", nome=cerca, dentro=dentro)
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
     xbmcplugin.endOfDirectory(HANDLE)
 
@@ -144,7 +148,7 @@ def _router(paramstring):
         elif action == "dir":
             mostra(params["path"])
         elif action == "voce":
-            mostra_voce(params["nome"])
+            mostra_voce(params["nome"], params.get("dentro", ""))
         else:
             menu()
     except Exception:
