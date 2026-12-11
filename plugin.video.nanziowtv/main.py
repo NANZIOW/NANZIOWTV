@@ -210,48 +210,67 @@ def speedtest():
     barra = xbmcgui.DialogProgress()
     barra.create("SPEED TEST", "Misuro la latenza...")
     ping = download = upload = None
+    errori = []
+    cf = {"User-Agent": "Mozilla/5.0", "Referer": "https://speed.cloudflare.com/",
+          "Origin": "https://speed.cloudflare.com"}
+    normale = {"User-Agent": "Mozilla/5.0"}
     try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        base = "https://speed.cloudflare.com/"
         # latenza: tempo per ricevere i primi byte di una richiesta minuscola
         tempi = []
         for _ in range(3):
             t0 = time.time()
-            urllib.request.urlopen(urllib.request.Request(base + "__down?bytes=1", headers=headers), timeout=10).read()
+            urllib.request.urlopen(urllib.request.Request(
+                "https://speed.cloudflare.com/__down?bytes=1", headers=cf), timeout=10).read()
             tempi.append((time.time() - t0) * 1000)
         ping = min(tempi)
-        # download: scarica fino a 8 secondi
-        barra.update(25, "Misuro il download...")
-        t0 = time.time()
-        letti = 0
-        risposta = urllib.request.urlopen(
-            urllib.request.Request(base + "__down?bytes=100000000", headers=headers), timeout=15)
-        while time.time() - t0 < 8:
-            if barra.iscanceled():
+    except Exception as e:
+        errori.append("ping: {}".format(e))
+    # download: prova piu' server, si ferma al primo che funziona
+    barra.update(25, "Misuro il download...")
+    server = [("https://speed.cloudflare.com/__down?bytes=25000000", cf),
+              ("http://proxy.ovh.net/files/100Mb.dat", normale),
+              ("https://speed.hetzner.de/100MB.bin", normale),
+              ("http://ipv4.download.thinkbroadband.com/50MB.zip", normale)]
+    for url, intestazioni in server:
+        if barra.iscanceled():
+            break
+        try:
+            t0 = time.time()
+            letti = 0
+            risposta = urllib.request.urlopen(urllib.request.Request(url, headers=intestazioni), timeout=15)
+            while time.time() - t0 < 8:
+                if barra.iscanceled():
+                    break
+                blocco = risposta.read(65536)
+                if not blocco:
+                    break
+                letti += len(blocco)
+            risposta.close()
+            if letti > 0:
+                download = letti * 8 / max(time.time() - t0, 0.001) / 1e6
                 break
-            blocco = risposta.read(65536)
-            if not blocco:
-                break
-            letti += len(blocco)
-        durata = max(time.time() - t0, 0.001)
-        download = letti * 8 / durata / 1e6
-        risposta.close()
-        # upload: invia 8 MB
-        if not barra.iscanceled():
-            barra.update(65, "Misuro l'upload...")
+        except Exception as e:
+            errori.append("download: {}".format(e))
+    # upload: invia 8 MB
+    if not barra.iscanceled():
+        barra.update(65, "Misuro l'upload...")
+        try:
             dati = b"0" * 8000000
             t0 = time.time()
             urllib.request.urlopen(urllib.request.Request(
-                base + "__up", data=dati, headers=headers, method="POST"), timeout=30).read()
+                "https://speed.cloudflare.com/__up", data=dati, headers=cf, method="POST"), timeout=30).read()
             upload = len(dati) * 8 / max(time.time() - t0, 0.001) / 1e6
-    except Exception:
-        xbmc.log("[nanziowtv] speedtest:\n" + traceback.format_exc(), xbmc.LOGERROR)
-    finally:
-        barra.close()
+        except Exception as e:
+            errori.append("upload: {}".format(e))
+    barra.close()
+    for e in errori:
+        xbmc.log("[nanziowtv] speedtest " + e, xbmc.LOGERROR)
     righe = []
     righe.append("Latenza: {:.0f} ms".format(ping) if ping is not None else "Latenza: non disponibile")
     righe.append("Download: {:.1f} Mbps".format(download) if download is not None else "Download: non disponibile")
     righe.append("Upload: {:.1f} Mbps".format(upload) if upload is not None else "Upload: non disponibile")
+    if errori and (download is None or upload is None):
+        righe.append("Dettaglio: " + errori[-1][:70])
     risultato("SPEED TEST", "\n".join(righe))
 
 
