@@ -47,6 +47,7 @@ def pulisci(testo):
     senza_tag = re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "")
     return re.sub(r"[\W_]+", "", senza_tag).lower()
 
+
 def leggi_directory(percorso):
     richiesta = {
         "jsonrpc": "2.0", "id": 1, "method": "Files.GetDirectory",
@@ -135,12 +136,7 @@ def separatore(testo):
         xbmcgui.ListItem(label="[COLOR yellow][B]__________ {} __________[/B][/COLOR]".format(testo)), True)
 
 
-def menu():
-    separatore("LIVE")
-    for etichetta, cerca, dentro in VOCI_FISSE:
-        url = build_url(action="voce", nome=cerca, dentro=dentro)
-        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
-    def voci_sezione(voci):
+def voci_sezione(voci):
     for etichetta, cerca, dentro in voci:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
@@ -155,6 +151,10 @@ def menu():
     for etichetta, azione in TOOLS_VOCI:
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), xbmcgui.ListItem(label=etichetta), True)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def menu_tools():
+    menu()
 
 
 def risultato(titolo, testo):
