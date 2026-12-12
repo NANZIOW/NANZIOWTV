@@ -31,7 +31,7 @@ VOCI_ON_DEMAND = [
 
 
 def sorgente():
-    return ADDON.getSetting("addon_sorgente").strip() or "plugin.video.mandrakodi"
+    return "plugin.video.mandrakodi"
 
 
 def build_url(**params):
