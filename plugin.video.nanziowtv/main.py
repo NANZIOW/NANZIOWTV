@@ -15,11 +15,18 @@ HANDLE = int(sys.argv[1])
 BASE_URL = sys.argv[0]
 TITOLO = "NANZIOW TV"
 
-# (nome mostrato, nome della cartella da cercare, cartella dentro cui cercarla)
+# (nome mostrato, nome della cartella da cercare, percorso dentro cui cercarla)
+# Il percorso puo' avere piu' livelli separati da "/", per esempio "ON DEMAND/MOVIE CLUB"
 VOCI_FISSE = [
     ("PARTITE DEL GIORNO", "LAST MINUTE", ""),
     ("SKY SPORT", "SKY (M3U8)", ""),
     ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
+]
+
+VOCI_ON_DEMAND = [
+    ("CERCA FILM-SERIE", "CERCA FILM-SERIE", "ON DEMAND/MOVIE CLUB"),
+    ("SALA 1", "SALA 1", "ON DEMAND/MOVIE CLUB"),
+    ("VOD IPTV 1", "VOD IPTV 1", "ON DEMAND/MOVIE CLUB"),
 ]
 
 
@@ -38,8 +45,7 @@ def avviso(testo, errore=False):
 
 def pulisci(testo):
     senza_tag = re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "")
-    return re.sub(r"\s+", "", senza_tag).lower()
-
+    return re.sub(r"[\W_]+", "", senza_tag).lower()
 
 def leggi_directory(percorso):
     richiesta = {
@@ -103,7 +109,11 @@ def mostra_voce(nome, dentro=""):
     radice = "plugin://{}/".format(sorgente())
     trovata = None
     if dentro:
-        cartella = trova_cartella(radice, dentro, 40)
+        cartella = radice
+        for passo in dentro.split("/"):
+            cartella = trova_cartella(cartella, passo, 40)
+            if not cartella:
+                break
         if cartella:
             trovata = trova_cartella(cartella, nome, 40)
     if not trovata:
@@ -130,14 +140,21 @@ def menu():
     for etichetta, cerca, dentro in VOCI_FISSE:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
+    def voci_sezione(voci):
+    for etichetta, cerca, dentro in voci:
+        url = build_url(action="voce", nome=cerca, dentro=dentro)
+        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
+
+
+def menu():
+    separatore("LIVE")
+    voci_sezione(VOCI_FISSE)
+    separatore("ON DEMAND")
+    voci_sezione(VOCI_ON_DEMAND)
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), xbmcgui.ListItem(label=etichetta), True)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
-
-
-def menu_tools():
-    menu()
 
 
 def risultato(titolo, testo):
