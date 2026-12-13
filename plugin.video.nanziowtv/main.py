@@ -18,15 +18,15 @@ TITOLO = "NANZIOW TV"
 # (nome mostrato, nome della cartella da cercare, percorso dentro cui cercarla)
 # Il percorso puo' avere piu' livelli separati da "/", per esempio "ON DEMAND/MOVIE CLUB"
 VOCI_FISSE = [
-    ("PARTITE DEL GIORNO", "LAST MINUTE", ""),
-    ("SKY SPORT", "SKY (M3U8)", ""),
+    ("LAST MINUTE", "LAST MINUTE", ""),
+    ("CANALI SPORT", "SKY (M3U8)", ""),
     ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
 ]
 
 VOCI_ON_DEMAND = [
     ("CERCA FILM-SERIE", "CERCA FILM-SERIE", "ON DEMAND/MOVIE CLUB"),
     ("SALA 1", "SALA 1", "ON DEMAND/MOVIE CLUB"),
-    ("VOD IPTV 1", "VOD IPTV 1", "ON DEMAND/MOVIE CLUB"),
+    ("VOD", "VOD IPTV 1", "ON DEMAND/MOVIE CLUB"),
 ]
 
 
