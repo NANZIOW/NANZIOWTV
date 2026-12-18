@@ -43,6 +43,13 @@ VOCI_ON_DEMAND = [
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
 
+# Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
+# E' una notifica, non una finestra: non blocca e non va chiusa a mano.
+AVVISI_VOCE = {
+    "LAST MINUTE": "ATTIVARE WIREGUARD PRIMA DI VEDERE DAZN",
+    "SKY (M3U8)": "ATTIVARE WIREGUARD PRIMA DI VEDERE DAZN",
+}
+
 # Cache dei percorsi trovati: evita di rileggere decine di cartelle a ogni apertura
 FILE_PERCORSI = "percorsi.json"
 GIORNI_CACHE = 7
@@ -54,9 +61,9 @@ def build_url(**params):
     return "{}?{}".format(BASE_URL, urlencode(params))
 
 
-def avviso(testo, errore=False):
+def avviso(testo, errore=False, durata=5000):
     icona = xbmcgui.NOTIFICATION_ERROR if errore else xbmcgui.NOTIFICATION_INFO
-    xbmcgui.Dialog().notification(TITOLO, testo, icona)
+    xbmcgui.Dialog().notification(TITOLO, testo, icona, durata)
 
 
 def messaggio(testo):
@@ -169,6 +176,8 @@ def mostra(percorso, elementi=None):
 
 
 def mostra_voce(nome, dentro=""):
+    if nome in AVVISI_VOCE:
+        avviso(AVVISI_VOCE[nome], durata=7000)
     chiave = "{}|{}".format(nome, dentro)
     percorsi = leggi_json(FILE_PERCORSI)
 
