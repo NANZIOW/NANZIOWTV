@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="service.nanziow.manager" name="NANZIOW Manager" version="0.5.0" provider-name="NANZIOW">
+  <requires><import addon="xbmc.python" version="3.0.0"/></requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Remote management agent for NANZIOW Manager</summary>
+    <description lang="en_GB">Reports device status, manages Kodi media sources and receives allow-listed commands from a NANZIOW Manager server.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>resources/icon.png</icon>
+    </assets>
+  </extension>
+</addon>
