@@ -13,6 +13,9 @@
         <setting id="device_token" type="string" label="30002">
           <level>0</level>
           <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
           <control type="edit" format="string">
             <heading>30002</heading>
             <hidden>true</hidden>
