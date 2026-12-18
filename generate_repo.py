@@ -1,70 +1,87 @@
+# -*- coding: utf-8 -*-
+"""Genera la cartella repo/ (zip, addons.xml, md5, icone) e repository.zip.
 
-import hashlib, os, re, shutil, zipfile
+Gli zip sono riproducibili: stesso contenuto = stesso file, byte per byte.
+Cosi' il workflow fa un commit solo quando qualcosa cambia davvero.
+"""
+import hashlib
+import os
+import re
+import shutil
+import zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "repo")
 ADDONS = ["repository.nanziow", "plugin.video.nanziowtv"]
+REPOSITORY_ID = "repository.nanziow"
 SKIP = {"__pycache__", ".git", ".DS_Store"}
+DATA_FISSA = (2020, 1, 1, 0, 0, 0)  # data uguale per tutti i file nello zip
 
-shutil.rmtree(OUT, ignore_errors=True)
-os.makedirs(OUT)
-blocchi = []
 
-for aid in ADDONS:
-    src = os.path.join(ROOT, aid)
-    xml_path = os.path.join(src, "addon.xml")
-    version = ET.parse(xml_path).getroot().get("version")
-    dest = os.path.join(OUT, aid)
-    os.makedirs(dest)
+def versione(addon_id):
+    xml_path = os.path.join(ROOT, addon_id, "addon.xml")
+    return ET.parse(xml_path).getroot().get("version")
 
-    zip_path = os.path.join(dest, f"{aid}-{version}.zip")
 
+def crea_zip(src, aid, zip_path):
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for base, dirs, files in os.walk(src):
-            dirs[:] = [d for d in dirs if d not in SKIP]
-            for f in files:
-                if f in SKIP or f.endswith(".pyc"):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP)
+            for nome in sorted(files):
+                if nome in SKIP or nome.endswith(".pyc"):
                     continue
-                full = os.path.join(base, f)
-                z.write(full, os.path.join(aid, os.path.relpath(full, src)))
+                full = os.path.join(base, nome)
+                info = zipfile.ZipInfo(
+                    os.path.join(aid, os.path.relpath(full, src)).replace(os.sep, "/"),
+                    DATA_FISSA)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                with open(full, "rb") as f:
+                    z.writestr(info, f.read())
 
-    shutil.copy(xml_path, os.path.join(dest, "addon.xml"))
 
-    testo = open(xml_path, encoding="utf-8").read()
-    blocchi.append(re.sub(r"<\?xml[^>]*\?>\s*", "", testo).strip())
+def main():
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(OUT)
+    blocchi = []
 
-xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n' + "\n".join(blocchi) + "\n</addons>\n"
+    for aid in ADDONS:
+        src = os.path.join(ROOT, aid)
+        xml_path = os.path.join(src, "addon.xml")
+        dest = os.path.join(OUT, aid)
+        os.makedirs(dest)
 
-with open(os.path.join(OUT, "addons.xml"), "w", encoding="utf-8") as f:
-    f.write(xml)
+        crea_zip(src, aid, os.path.join(dest, "{}-{}.zip".format(aid, versione(aid))))
+        shutil.copy(xml_path, os.path.join(dest, "addon.xml"))
 
-with open(os.path.join(OUT, "addons.xml.md5"), "w") as f:
-    f.write(hashlib.md5(xml.encode("utf-8")).hexdigest())
+        # Kodi cerca le icone accanto agli zip, nello stesso percorso indicato in addon.xml
+        icona = os.path.join(src, "resources", "icon.png")
+        if os.path.isfile(icona):
+            os.makedirs(os.path.join(dest, "resources"))
+            shutil.copy(icona, os.path.join(dest, "resources", "icon.png"))
 
-# Crea anche lo ZIP fisso nella cartella principale
-repository_version = ET.parse(
-    os.path.join(ROOT, "repository.nanziow", "addon.xml")
-).getroot().get("version")
+        with open(xml_path, encoding="utf-8") as f:
+            blocchi.append(re.sub(r"<\?xml[^>]*\?>\s*", "", f.read()).strip())
 
-repository_zip = os.path.join(
-    OUT,
-    "repository.nanziow",
-    f"repository.nanziow-{repository_version}.zip"
-)
+    xml = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n'
+           + "\n".join(blocchi) + "\n</addons>\n")
+    with open(os.path.join(OUT, "addons.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    with open(os.path.join(OUT, "addons.xml.md5"), "w") as f:
+        f.write(hashlib.md5(xml.encode("utf-8")).hexdigest())
 
-shutil.copy2(repository_zip, os.path.join(ROOT, "repository.zip"))
-# Crea una pagina navigabile per Kodi
-index_path = os.path.join(OUT, "repository.nanziow", "index.html")
+    # ZIP del repository anche nella cartella principale, con un nome fisso
+    nome_zip = "{}-{}.zip".format(REPOSITORY_ID, versione(REPOSITORY_ID))
+    shutil.copy2(os.path.join(OUT, REPOSITORY_ID, nome_zip),
+                 os.path.join(ROOT, "repository.zip"))
 
-with open(index_path, "w", encoding="utf-8") as f:
-    f.write(f"""<!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>NANZIOW Repository</title></head>
-<body>
-<a href="repository.nanziow-{repository_version}.zip">
-repository.nanziow-{repository_version}.zip
-</a>
-</body>
-</html>
-""")
+    # Pagina navigabile per Kodi
+    with open(os.path.join(OUT, REPOSITORY_ID, "index.html"), "w", encoding="utf-8") as f:
+        f.write('<!DOCTYPE html>\n<html>\n'
+                '<head><meta charset="UTF-8"><title>NANZIOW Repository</title></head>\n'
+                '<body>\n<a href="{0}">\n{0}\n</a>\n</body>\n</html>\n'.format(nome_zip))
+
+
+if __name__ == "__main__":
+    main()

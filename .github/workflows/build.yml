@@ -1,4 +1,3 @@
-
 name: Build repo
 
 on:
@@ -12,14 +11,31 @@ on:
 permissions:
   contents: write
 
+# Una sola build alla volta: se ne parte un'altra, aspetta invece di andare in conflitto
+concurrency:
+  group: build-repo
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 generate_repo.py
-      - run: |
+      - name: Commit e push solo se cambia qualcosa
+        run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add repo repository.zip
-          git diff --cached --quiet || (git commit -m "Aggiorna repo" && git push)
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica, niente da committare."
+            exit 0
+          fi
+          git commit -m "Aggiorna repo"
+          # se nel frattempo e' arrivato un altro push, riallinea e riprova
+          for tentativo in 1 2 3 4 5; do
+            git pull --rebase origin main && git push && exit 0
+            echo "Push fallito (tentativo $tentativo), riprovo..."
+            sleep $((tentativo * 3))
+          done
+          exit 1
