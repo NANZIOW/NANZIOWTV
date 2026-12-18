@@ -35,7 +35,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="service.nanziow.manager" name="NANZIOW Manager" version="0.5.0" provider-name="NANZIOW">
+<addon id="service.nanziow.manager" name="NANZIOW Manager" version="0.5.1" provider-name="NANZIOW">
   <requires><import addon="xbmc.python" version="3.0.0"/></requires>
   <extension point="xbmc.service" library="service.py"/>
   <extension point="xbmc.addon.metadata">
