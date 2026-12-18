@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import hashlib
 import json
 import os
 import re
@@ -7,7 +6,6 @@ import sys
 import threading
 import time
 import traceback
-import urllib.request
 from urllib.parse import urlencode, parse_qsl
 
 import xbmc
@@ -53,6 +51,11 @@ AVVISI_VOCE = {
 # Cache dei percorsi trovati: evita di rileggere decine di cartelle a ogni apertura
 FILE_PERCORSI = "percorsi.json"
 GIORNI_CACHE = 7
+
+# Cache breve degli elenchi mostrati: tornando indietro o riaprendo una voce l'elenco e' immediato
+FILE_ELENCHI = "elenchi.json"
+SECONDI_ELENCHI = 120
+MAX_ELENCHI = 15
 
 
 # --- UTILITA' --------------------------------------------------------------
@@ -101,7 +104,13 @@ def scrivi_json(nome, dati):
 
 # --- NAVIGAZIONE IN MANDRAKODI ---------------------------------------------
 
+_MEMO = {}  # percorso -> elenco, valido solo durante questa esecuzione
+
+
 def leggi_directory(percorso):
+    # durante una ricerca la stessa cartella veniva riletta piu' volte
+    if percorso in _MEMO:
+        return _MEMO[percorso]
     richiesta = {
         "jsonrpc": "2.0", "id": 1, "method": "Files.GetDirectory",
         "params": {"directory": percorso, "media": "video",
@@ -111,7 +120,36 @@ def leggi_directory(percorso):
     if "error" in risposta:
         xbmc.log("[nanziowtv] errore su {}: {}".format(percorso, risposta["error"]), xbmc.LOGERROR)
         return None
-    return risposta.get("result", {}).get("files", []) or []
+    elementi = risposta.get("result", {}).get("files", []) or []
+    _MEMO[percorso] = elementi
+    return elementi
+
+
+def alleggerisci(el):
+    # tiene solo i campi che servono, cosi' il file di cache resta piccolo
+    thumb = (el.get("art") or {}).get("thumb")
+    leggero = {k: el[k] for k in ("label", "title", "file", "filetype", "plot", "thumbnail") if el.get(k)}
+    if thumb:
+        leggero["art"] = {"thumb": thumb}
+    return leggero
+
+
+def elenco(percorso):
+    # elenco della cartella: prima dalla cache breve, altrimenti da MandraKodi
+    adesso = time.time()
+    cache = leggi_json(FILE_ELENCHI)
+    voce = cache.get(percorso)
+    if voce and adesso - voce.get("t", 0) < SECONDI_ELENCHI:
+        return voce["files"]
+    elementi = leggi_directory(percorso)
+    if elementi:
+        cache = {k: v for k, v in cache.items() if adesso - v.get("t", 0) < SECONDI_ELENCHI}
+        cache[percorso] = {"t": adesso, "files": [alleggerisci(el) for el in elementi]}
+        if len(cache) > MAX_ELENCHI:
+            for k in sorted(cache, key=lambda k: cache[k]["t"])[:len(cache) - MAX_ELENCHI]:
+                del cache[k]
+        scrivi_json(FILE_ELENCHI, cache)
+    return elementi
 
 
 def trova_cartella(radice, nome, max_letture=25):
@@ -149,7 +187,7 @@ def cerca_voce(nome, dentro=""):
 
 def mostra(percorso, elementi=None):
     if elementi is None:
-        elementi = leggi_directory(percorso)
+        elementi = elenco(percorso)
     if elementi is None:
         avviso("Impossibile leggere MandraKodi", True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
@@ -184,7 +222,7 @@ def mostra_voce(nome, dentro=""):
     # 1) percorso gia' trovato in precedenza e ancora valido
     voce = percorsi.get(chiave)
     if voce and time.time() - voce.get("t", 0) < GIORNI_CACHE * 86400:
-        elementi = leggi_directory(voce["path"])
+        elementi = elenco(voce["path"])
         if elementi:
             mostra(voce["path"], elementi)
             return
@@ -236,6 +274,7 @@ def risultato(titolo, testo):
 
 
 def mostra_ip():
+    import urllib.request
     locale = xbmc.getInfoLabel("Network.IPAddress") or "non disponibile"
     righe = []
     try:
@@ -291,15 +330,17 @@ def pulisci_cache():
                 except Exception:
                     pass
     # svuota anche la cache dei percorsi di MandraKodi: verranno cercati di nuovo
-    try:
-        os.remove(file_profilo(FILE_PERCORSI))
-    except OSError:
-        pass
+    for nome in (FILE_PERCORSI, FILE_ELENCHI):
+        try:
+            os.remove(file_profilo(nome))
+        except OSError:
+            pass
     risultato("PULISCI CACHE", "Fatto.\nFile eliminati: {}\nSpazio liberato: {:.1f} MB\n"
               "Se le immagini non tornano, riavvia Kodi.".format(file_tolti, byte_tolti / 1048576.0))
 
 
 def speedtest():
+    import urllib.request
     FERMATI.set()
     cf = {"User-Agent": "Mozilla/5.0", "Referer": "https://speed.cloudflare.com/",
           "Origin": "https://speed.cloudflare.com"}
@@ -374,12 +415,14 @@ ORE_SENZA_RETE = 24        # per quanto tempo funziona se internet o GitHub non 
 
 
 def calcola_hash(utente, password):
+    import hashlib
     testo = "{}:{}:{}".format(SALE, utente.strip().lower(), password)
     return hashlib.sha256(testo.encode("utf-8")).hexdigest()
 
 
 def scarica_utenti():
     # restituisce {utente: hash}, oppure None se non riesce a scaricare l'elenco
+    import urllib.request
     try:
         req = urllib.request.Request("{}?t={}".format(URL_UTENTI, int(time.time())), headers=USER_AGENT)
         testo = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
