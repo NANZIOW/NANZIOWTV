@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings version="1">
+  <section id="service.nanziow.manager">
+    <category id="connection" label="30000">
+      <group id="1">
+        <setting id="api_url" type="string" label="30001">
+          <level>0</level>
+          <default>https://</default>
+          <control type="edit" format="string">
+            <heading>30001</heading>
+          </control>
+        </setting>
+        <setting id="device_token" type="string" label="30002">
+          <level>0</level>
+          <default></default>
+          <control type="edit" format="string">
+            <heading>30002</heading>
+            <hidden>true</hidden>
+          </control>
+        </setting>
+        <setting id="poll_interval" type="integer" label="30003">
+          <level>0</level>
+          <default>30</default>
+          <constraints>
+            <minimum>10</minimum>
+            <step>5</step>
+            <maximum>300</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>

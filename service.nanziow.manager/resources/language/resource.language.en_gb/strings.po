@@ -1,0 +1,22 @@
+# Kodi Media Center language file
+# Addon Name: NANZIOW Manager
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#30000"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#30001"
+msgid "NANZIOW API URL (https://...)"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Device token"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Polling interval (seconds)"
+msgstr ""

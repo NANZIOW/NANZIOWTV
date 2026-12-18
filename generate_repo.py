@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "repo")
-ADDONS = ["repository.nanziow", "plugin.video.nanziowtv"]
+ADDONS = ["repository.nanziow", "plugin.video.nanziowtv", "service.nanziow.manager"]
 REPOSITORY_ID = "repository.nanziow"
 SKIP = {"__pycache__", ".git", ".DS_Store"}
 DATA_FISSA = (2020, 1, 1, 0, 0, 0)  # data uguale per tutti i file nello zip
