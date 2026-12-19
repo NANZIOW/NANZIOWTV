@@ -1,0 +1,25 @@
+# AVVISI DA REMOTO di NANZIOW TV
+# Una riga = un messaggio che compare sulla TV quando si apre l'add-on.
+# Le righe che iniziano con # sono commenti e non vengono mostrate.
+# Dopo averlo modificato su GitHub, i messaggi arrivano entro circa 5-10 minuti.
+#
+# FORMATO (7 campi separati da |):
+#   id | utenti | da | a | livello | modo | testo
+#
+#   id      nome breve e unico, senza spazi (es. manutenzione-sabato).
+#           Per mostrare di nuovo un messaggio "una_volta" cambia l'id.
+#   utenti  * per tutti, oppure uno o piu' username separati da virgola (es. mario,luca).
+#   da      data di inizio: AAAA-MM-GG oppure AAAA-MM-GG HH:MM. Vuoto = subito.
+#   a       data di fine:   AAAA-MM-GG (vale fino alle 23:59) oppure AAAA-MM-GG HH:MM. Vuoto = senza fine.
+#   livello info    = notifica che sparisce da sola
+#           urgente = finestra con OK, da chiudere a mano
+#   modo    una_volta = compare una sola volta per persona
+#           sempre    = compare a ogni apertura
+#   testo   il messaggio. Per andare a capo scrivi \n
+#
+# Non scrivere dati personali: questo file e' pubblico.
+#
+# ESEMPI (tolgono il # davanti per attivarli):
+# manutenzione-sabato|*|2026-12-19|2026-12-20|info|una_volta|Sabato manutenzione: alcuni canali potrebbero non funzionare.
+# aggiornamento|*||2026-12-31|info|sempre|Nuova versione disponibile: aggiorna il repository di Kodi.
+# per-mario|mario||2026-12-25 23:59|urgente|una_volta|Mario, scrivimi appena puoi.

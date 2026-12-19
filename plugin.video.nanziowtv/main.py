@@ -330,7 +330,7 @@ def pulisci_cache():
                 except Exception:
                     pass
     # svuota anche la cache dei percorsi di MandraKodi: verranno cercati di nuovo
-    for nome in (FILE_PERCORSI, FILE_ELENCHI):
+    for nome in (FILE_PERCORSI, FILE_ELENCHI, FILE_AVVISI):
         try:
             os.remove(file_profilo(nome))
         except OSError:
@@ -483,6 +483,104 @@ def accesso_ok():
     return False
 
 
+# --- AVVISI DA REMOTO ------------------------------------------------------
+# Il file avviso.txt del repository GitHub contiene i messaggi da mostrare.
+# Una riga = un messaggio:  id | utenti | da | a | livello | modo | testo
+URL_AVVISO = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/avviso.txt"
+FILE_AVVISI = "avvisi.json"          # ultimo avviso.txt scaricato
+FILE_VISTI = "avvisi_visti.json"     # messaggi gia' mostrati ("una_volta")
+MINUTI_AVVISO = 5                    # ogni quanto riscarica avviso.txt
+MAX_AVVISI = 3                       # quanti messaggi al massimo per apertura
+
+
+def leggi_data(valore, fine=False):
+    # "AAAA-MM-GG" oppure "AAAA-MM-GG HH:MM"; vuoto = nessun limite. Non valida -> ValueError
+    valore = valore.strip()
+    if not valore:
+        return None
+    for formato, solo_data in (("%Y-%m-%d %H:%M", False), ("%Y-%m-%d", True)):
+        try:
+            t = time.mktime(time.strptime(valore, formato))
+        except ValueError:
+            continue
+        return t + 86399 if (solo_data and fine) else t
+    raise ValueError(valore)
+
+
+def avvisi_validi(testo, utente, adesso):
+    # restituisce i messaggi del file che valgono adesso per questo utente
+    risultato_avvisi = []
+    for riga in (testo or "").splitlines():
+        riga = riga.strip()
+        if not riga or riga.startswith("#"):
+            continue
+        campi = [c.strip() for c in riga.split("|", 6)]
+        if len(campi) < 7 or not campi[0] or not campi[6]:
+            continue
+        ident, utenti, da, a, livello, modo, messaggio_testo = campi
+        try:
+            inizio = leggi_data(da)
+            fine = leggi_data(a, fine=True)
+        except ValueError:
+            continue  # data scritta male: meglio non mostrare niente
+        if inizio is not None and adesso < inizio:
+            continue
+        if fine is not None and adesso > fine:
+            continue
+        elenco_utenti = {u.strip().lower() for u in utenti.split(",") if u.strip()}
+        if elenco_utenti and "*" not in elenco_utenti and utente.lower() not in elenco_utenti:
+            continue
+        risultato_avvisi.append({
+            "id": ident,
+            "urgente": livello.lower() == "urgente",
+            "sempre": modo.lower() == "sempre",
+            "testo": messaggio_testo.replace("\\n", "\n"),
+        })
+    return risultato_avvisi
+
+
+def scarica_avviso():
+    adesso = time.time()
+    cache = leggi_json(FILE_AVVISI)
+    if cache and adesso - cache.get("t", 0) < MINUTI_AVVISO * 60:
+        return cache.get("testo", "")
+    import urllib.request
+    try:
+        req = urllib.request.Request("{}?t={}".format(URL_AVVISO, int(adesso)), headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=4).read().decode("utf-8")
+    except Exception:
+        # niente rete: riprova tra un minuto e intanto usa l'ultimo file noto
+        scrivi_json(FILE_AVVISI, {"t": adesso - (MINUTI_AVVISO - 1) * 60, "testo": cache.get("testo", "")})
+        return cache.get("testo", "")
+    scrivi_json(FILE_AVVISI, {"t": adesso, "testo": testo})
+    return testo
+
+
+def mostra_avvisi():
+    try:
+        utente = leggi_json(FILE_ACCESSO).get("utente", "")
+        avvisi = avvisi_validi(scarica_avviso(), utente, time.time())
+        visti = set(leggi_json(FILE_VISTI).get("ids", []))
+        nuovi = set(visti)
+        mostrati = 0
+        for a in avvisi:
+            if mostrati >= MAX_AVVISI:
+                break
+            if not a["sempre"] and a["id"] in visti:
+                continue
+            if a["urgente"]:
+                messaggio(a["testo"])      # finestra: va chiusa con OK
+            else:
+                avviso(a["testo"], durata=8000)  # notifica che sparisce da sola
+            mostrati += 1
+            if not a["sempre"]:
+                nuovi.add(a["id"])
+        if nuovi != visti:
+            scrivi_json(FILE_VISTI, {"ids": sorted(nuovi)[-200:]})
+    except Exception:
+        xbmc.log("[nanziowtv] avvisi:\n" + traceback.format_exc(), xbmc.LOGERROR)
+
+
 # --- AVVIO -----------------------------------------------------------------
 
 def chiudi_dialoghi(fermati):
@@ -532,6 +630,7 @@ def esegui(paramstring):
             AZIONI_TOOLS[action]()
         else:
             menu()
+            mostra_avvisi()  # dopo il menu, cosi' non rallenta l'apertura
     except Exception:
         errore = traceback.format_exc()
         xbmc.log("[nanziowtv] ERRORE:\n" + errore, xbmc.LOGERROR)
