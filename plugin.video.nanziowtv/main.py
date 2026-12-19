@@ -267,8 +267,21 @@ def mostra_voce(nome, dentro=""):
 
 # --- MENU ------------------------------------------------------------------
 
+# Stile delle voci come nel menu di MandraKodi: pallino blu e testo bianco
+PALLINO = "[COLOR FF1E90FF]\u2022[/COLOR] "
+
+
+def etichetta_voce(testo):
+    return PALLINO + testo
+
+
+# Pallini verde-bianco-rosso ai lati dei titoli di sezione
+TRICOLORE = ("[COLOR FF2ECC40]\u2022[/COLOR] [COLOR FFFFFFFF]\u2022[/COLOR] "
+             "[COLOR FFFF2D2D]\u2022[/COLOR]")
+
+
 def separatore(testo):
-    item = xbmcgui.ListItem(label="[COLOR yellow][B]__________ {} __________[/B][/COLOR]".format(testo))
+    item = xbmcgui.ListItem(label="{0}  [B]{1}[/B]  {0}".format(TRICOLORE, testo))
     immagine = icona(ICONE_SEZIONI.get(testo))
     if immagine:
         item.setArt({"icon": immagine, "thumb": immagine})
@@ -284,7 +297,7 @@ def icona(nome):
 def voci_sezione(voci):
     for etichetta, cerca, dentro in voci:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
-        item = xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]")
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
         if immagine:
             item.setArt({"icon": immagine, "thumb": immagine})
@@ -298,7 +311,7 @@ def menu():
     voci_sezione(VOCI_ON_DEMAND)
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
-        item = xbmcgui.ListItem(label=etichetta)
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE_TOOLS.get(azione))
         if immagine:
             item.setArt({"icon": immagine, "thumb": immagine})
