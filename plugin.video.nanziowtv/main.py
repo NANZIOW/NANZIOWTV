@@ -38,6 +38,31 @@ VOCI_ON_DEMAND = [
     ("VOD", "VOD IPTV 1", "ON DEMAND/MOVIE CLUB"),
 ]
 
+# Icone delle voci del menu (nome cercato -> file in resources/media)
+ICONE = {
+    "LAST MINUTE": "last_minute.png",
+    "SKY (M3U8)": "canali_sport.png",
+    "ITA DADDY (Online)": "canali_misti.png",
+    "CERCA FILM-SERIE": "cerca_film_serie.png",
+    "SALA 1": "sala_1.png",
+    "VOD IPTV 1": "vod.png",
+}
+
+# Icone dei titoli di sezione (testo del titolo -> file in resources/media)
+ICONE_SEZIONI = {
+    "LIVE": "live.png",
+    "ON DEMAND": "on_demand.png",
+    "TOOLS": "tools.png",
+}
+
+# Icone dei TOOLS (azione -> file in resources/media)
+ICONE_TOOLS = {
+    "speedtest": "speed_test.png",
+    "ip": "mostra_ip.png",
+    "dns": "mostra_dns.png",
+    "cache": "pulisci_cache.png",
+}
+
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
 
@@ -243,15 +268,27 @@ def mostra_voce(nome, dentro=""):
 # --- MENU ------------------------------------------------------------------
 
 def separatore(testo):
-    xbmcplugin.addDirectoryItem(
-        HANDLE, build_url(action="nulla"),
-        xbmcgui.ListItem(label="[COLOR yellow][B]__________ {} __________[/B][/COLOR]".format(testo)), True)
+    item = xbmcgui.ListItem(label="[COLOR yellow][B]__________ {} __________[/B][/COLOR]".format(testo))
+    immagine = icona(ICONE_SEZIONI.get(testo))
+    if immagine:
+        item.setArt({"icon": immagine, "thumb": immagine})
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="nulla"), item, True)
+
+
+def icona(nome):
+    if not nome:
+        return None
+    return os.path.join(xbmcvfs.translatePath(ADDON.getAddonInfo("path")), "resources", "media", nome)
 
 
 def voci_sezione(voci):
     for etichetta, cerca, dentro in voci:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
-        xbmcplugin.addDirectoryItem(HANDLE, url, xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]"), True)
+        item = xbmcgui.ListItem(label="[COLOR green]" + etichetta + "[/COLOR]")
+        immagine = icona(ICONE.get(cerca))
+        if immagine:
+            item.setArt({"icon": immagine, "thumb": immagine})
+        xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
 def menu():
@@ -261,7 +298,11 @@ def menu():
     voci_sezione(VOCI_ON_DEMAND)
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
-        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), xbmcgui.ListItem(label=etichetta), True)
+        item = xbmcgui.ListItem(label=etichetta)
+        immagine = icona(ICONE_TOOLS.get(azione))
+        if immagine:
+            item.setArt({"icon": immagine, "thumb": immagine})
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, True)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
