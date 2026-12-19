@@ -218,13 +218,14 @@ def mostra(percorso, elementi=None):
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
     xbmcplugin.setContent(HANDLE, "videos")
+    imposta_sfondo()
+    sfondo = fanart()
     for el in elementi:
         try:
             nome = el.get("label") or el.get("title") or "?"
             item = xbmcgui.ListItem(label=nome)
             thumb = (el.get("art") or {}).get("thumb") or el.get("thumbnail")
-            if thumb:
-                item.setArt({"thumb": str(thumb)})
+            item.setArt({"thumb": str(thumb), "fanart": sfondo} if thumb else {"fanart": sfondo})
             if el.get("filetype") == "directory":
                 url = build_url(action="dir", path=el["file"])
                 xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
@@ -283,9 +284,20 @@ TRICOLORE = ("[COLOR FF2ECC40]\u2022[/COLOR] [COLOR FFFFFFFF]\u2022[/COLOR] "
 def separatore(testo):
     item = xbmcgui.ListItem(label="{0}  [B]{1}[/B]  {0}".format(TRICOLORE, testo))
     immagine = icona(ICONE_SEZIONI.get(testo))
-    if immagine:
-        item.setArt({"icon": immagine, "thumb": immagine})
+    item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
     xbmcplugin.addDirectoryItem(HANDLE, build_url(action="nulla"), item, True)
+
+
+def fanart():
+    # sfondo dietro le liste: il logo di NANZIOW TV attenuato
+    return os.path.join(xbmcvfs.translatePath(ADDON.getAddonInfo("path")), "resources", "fanart.jpg")
+
+
+def imposta_sfondo():
+    try:
+        xbmcplugin.setPluginFanart(HANDLE, fanart())
+    except Exception:
+        pass  # su alcune versioni di Kodi non esiste: lo sfondo arriva dai singoli elementi
 
 
 def icona(nome):
@@ -299,12 +311,12 @@ def voci_sezione(voci):
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
-        if immagine:
-            item.setArt({"icon": immagine, "thumb": immagine})
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
 def menu():
+    imposta_sfondo()
     separatore("LIVE")
     voci_sezione(VOCI_FISSE)
     separatore("ON DEMAND")
@@ -313,8 +325,7 @@ def menu():
     for etichetta, azione in TOOLS_VOCI:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE_TOOLS.get(azione))
-        if immagine:
-            item.setArt({"icon": immagine, "thumb": immagine})
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, True)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 

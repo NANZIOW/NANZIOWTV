@@ -56,10 +56,11 @@ def main():
         shutil.copy(xml_path, os.path.join(dest, "addon.xml"))
 
         # Kodi cerca le icone accanto agli zip, nello stesso percorso indicato in addon.xml
-        icona = os.path.join(src, "resources", "icon.png")
-        if os.path.isfile(icona):
-            os.makedirs(os.path.join(dest, "resources"))
-            shutil.copy(icona, os.path.join(dest, "resources", "icon.png"))
+        for nome_file in ("icon.png", "fanart.jpg"):
+            risorsa = os.path.join(src, "resources", nome_file)
+            if os.path.isfile(risorsa):
+                os.makedirs(os.path.join(dest, "resources"), exist_ok=True)
+                shutil.copy(risorsa, os.path.join(dest, "resources", nome_file))
 
         with open(xml_path, encoding="utf-8") as f:
             blocchi.append(re.sub(r"<\?xml[^>]*\?>\s*", "", f.read()).strip())
