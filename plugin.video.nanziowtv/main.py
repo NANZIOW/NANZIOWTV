@@ -315,12 +315,36 @@ def voci_sezione(voci):
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
+def stream4me_installato():
+    try:
+        xbmcaddon.Addon("plugin.video.s4me")
+        return True
+    except Exception:
+        return False
+
+
+def voci_stream4me():
+    voci = [
+        ("NOVITÀ", "news"),
+        ("RICERCA GLOBALE", "search"),
+        ("PREFERITI", "favorites"),
+    ]
+    for etichetta, canale in voci:
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
+        item.setArt({"fanart": fanart()})
+        url = "plugin://plugin.video.s4me/?channel={}&action=mainlist".format(canale)
+        xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
+
+
 def menu():
     imposta_sfondo()
     separatore("LIVE")
     voci_sezione(VOCI_FISSE)
     separatore("ON DEMAND")
     voci_sezione(VOCI_ON_DEMAND)
+    if stream4me_installato():
+        separatore("STREAM4ME")
+        voci_stream4me()
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
