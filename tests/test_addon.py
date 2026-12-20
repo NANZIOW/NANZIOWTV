@@ -73,6 +73,7 @@ class TestMenu(unittest.TestCase):
 
     def test_dentro_tools_ci_sono_tutte_le_voci(self):
         self.main.accesso_ok = lambda: True
+        self.main.controlla_warp = lambda timeout=8: None
         self.main.esegui("action=tools")
         etichette = [v[0] for v in self.reg.voci]
         for etichetta, _ in self.main.TOOLS_VOCI:
@@ -81,10 +82,11 @@ class TestMenu(unittest.TestCase):
             self.assertIn("fanart", art, label)
             self.assertTrue(label.startswith(self.main.PALLINO), label)  # stesso pallino blu
         voce = next(v for v in self.reg.voci if "UPDATE CODE" in v[0])
-        self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["avvisi"]))
+        self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["update_code"]))
 
     def test_ordine_dei_tools(self):
         self.main.accesso_ok = lambda: True
+        self.main.controlla_warp = lambda timeout=8: None
         self.main.esegui("action=tools")
         etichette = [v[0].replace(self.main.PALLINO, "") for v in self.reg.voci]
         self.assertEqual(etichette, [
@@ -156,6 +158,83 @@ class TestUltimoAggiornamento(unittest.TestCase):
         reg.rpc[main.SORGENTE] = [{"filetype": "directory", "file": "p://lm", "label": "LAST MINUTE"}]
         main.esegui("action=canali")
         self.assertEqual(main.ultimo_aggiornamento_canali(), time.strftime("%d/%m/%Y %H:%M"))
+
+
+class TestAvvisoWireguard(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+        self.avvisi, self.controlli = [], []
+        # si contano solo gli avvisi su WireGuard (gli altri, come "non trovata", non c'entrano)
+        self.main.avviso = lambda testo, *a, **k: self.avvisi.append(testo) if "WIREGUARD" in testo else None
+
+    def imposta(self, risultato):
+        def finto(timeout=8):
+            self.controlli.append(timeout)
+            return risultato
+        self.main.controlla_warp = finto
+
+    def test_acceso_niente_avviso(self):
+        self.imposta((True, {}))
+        self.main.mostra_voce("LAST MINUTE")
+        self.assertEqual(self.avvisi, [])
+
+    def test_spento_avviso(self):
+        self.imposta((False, {}))
+        self.main.mostra_voce("LAST MINUTE")
+        self.assertEqual(len(self.avvisi), 1)
+        self.assertIn("WIREGUARD", self.avvisi[0])
+
+    def test_controllo_impossibile_avviso_per_sicurezza(self):
+        self.imposta(None)
+        self.main.mostra_voce("SKY (M3U8)")
+        self.assertEqual(len(self.avvisi), 1)
+
+    def test_acceso_viene_ricordato_un_minuto_spento_no(self):
+        self.imposta((True, {}))
+        self.main.mostra_voce("LAST MINUTE")
+        self.main.mostra_voce("SKY (M3U8)")
+        self.assertEqual(len(self.controlli), 1, "da acceso, il secondo controllo e' dalla memoria")
+        self.imposta((False, {}))
+        self.main.leggi_json("warp.json")  # esiste
+        os.remove(self.main.file_profilo("warp.json"))
+        self.controlli.clear()
+        self.main.mostra_voce("LAST MINUTE")
+        self.main.mostra_voce("LAST MINUTE")
+        self.assertEqual(len(self.controlli), 2, "da spento si ricontrolla sempre")
+
+    def test_le_altre_voci_non_controllano_niente(self):
+        self.imposta((False, {}))
+        self.main.mostra_voce("SALA 1")
+        self.assertEqual((self.avvisi, self.controlli), ([], []))
+
+
+class TestStatoWireguardInTools(unittest.TestCase):
+    def etichetta_wireguard(self, risultato):
+        main, reg = carica_main()
+        main.accesso_ok = lambda: True
+        main.controlla_warp = lambda timeout=8: risultato
+        main.menu_tools()
+        return next(v[0] for v in reg.voci if "STATO WIREGUARD" in v[0])
+
+    def test_acceso_verde(self):
+        e = self.etichetta_wireguard((True, {}))
+        self.assertIn("ACCESO", e)
+        self.assertIn("FF2ECC40", e)
+
+    def test_spento_rosso(self):
+        e = self.etichetta_wireguard((False, {}))
+        self.assertIn("SPENTO", e)
+        self.assertIn("FFFF2D2D", e)
+
+    def test_controllo_impossibile_nessuna_scritta(self):
+        e = self.etichetta_wireguard(None)
+        self.assertNotIn("ACCESO", e)
+        self.assertNotIn("SPENTO", e)
+
+    def test_ogni_icona_dei_tools_e_diversa_e_esiste(self):
+        main, reg = carica_main()
+        usate = [main.ICONE_TOOLS[a] for _, a in main.TOOLS_VOCI if a != "update_code"]
+        self.assertEqual(len(usate), len(set(usate)), "ogni tool ha la sua icona")
 
 
 class TestVelocitaMenu(unittest.TestCase):

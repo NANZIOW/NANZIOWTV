@@ -64,11 +64,11 @@ ICONE_TOOLS = {
     "ip": "mostra_ip.png",
     "dns": "mostra_dns.png",
     "cache": "pulisci_cache.png",
-    "wireguard": "mostra_ip.png",
-    "canali": "tools.png",
-    "info": "tools.png",
-    "aggiorna": "tools.png",
-    "avvisi": "tools.png",
+    "wireguard": "wireguard.png",
+    "canali": "aggiorna_canali.png",
+    "info": "info_diagnosi.png",
+    "aggiorna": "aggiorna_nanziow_tv.png",
+    "avvisi": "rivedi_avvisi.png",
     "update_code": "tools.png",
 }
 
@@ -91,6 +91,8 @@ GIORNI_CACHE = 7
 
 # Cache breve degli elenchi mostrati: tornando indietro o riaprendo una voce l'elenco e' immediato
 FILE_ELENCHI = "elenchi.json"
+FILE_WARP = "warp.json"
+SECONDI_WARP = 60   # se WireGuard e' acceso, non si ricontrolla per un minuto
 SECONDI_ELENCHI = 120
 MAX_ELENCHI = 15
 
@@ -251,8 +253,25 @@ def mostra(percorso, elementi=None):
     xbmcplugin.endOfDirectory(HANDLE)
 
 
+def wireguard_acceso(timeout=3):
+    # True se WireGuard/WARP e' acceso, False se e' spento, None se non si riesce a controllare.
+    # Solo "acceso" viene ricordato: se e' spento si ricontrolla subito, cosi' appena lo accendi
+    # l'avviso sparisce.
+    adesso = time.time()
+    ricordo = leggi_json(FILE_WARP)
+    if ricordo.get("acceso") and adesso - ricordo.get("t", 0) < SECONDI_WARP:
+        return True
+    controllo = controlla_warp(timeout=timeout)
+    if controllo is None:
+        return None
+    if controllo[0]:
+        scrivi_json(FILE_WARP, {"t": adesso, "acceso": True})
+    return controllo[0]
+
+
 def mostra_voce(nome, dentro=""):
-    if nome in AVVISI_VOCE:
+    # l'avviso compare solo se WireGuard non risulta acceso (o non si riesce a controllare)
+    if nome in AVVISI_VOCE and wireguard_acceso() is not True:
         avviso(AVVISI_VOCE[nome], durata=7000)
     chiave = "{}|{}".format(nome, dentro)
     percorsi = leggi_json(FILE_PERCORSI)
@@ -375,9 +394,21 @@ def menu():
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
+def stato_wireguard_colorato():
+    # "ACCESO" in verde o "SPENTO" in rosso accanto alla voce; niente se non si riesce a controllare
+    acceso = wireguard_acceso(timeout=2)
+    if acceso is None:
+        return ""
+    if acceso:
+        return "  [COLOR FF2ECC40]ACCESO[/COLOR]"
+    return "  [COLOR FFFF2D2D]SPENTO[/COLOR]"
+
+
 def menu_tools():
     imposta_sfondo()
     for etichetta, azione in TOOLS_VOCI:
+        if azione == "wireguard":
+            etichetta += stato_wireguard_colorato()
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE_TOOLS.get(azione))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
