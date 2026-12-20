@@ -372,7 +372,7 @@ def menu():
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
-        immagine = ICONE_TOOLS_URL.get(azione) or icona(ICONE_TOOLS.get(azione))
+        immagine = icona(ICONE_TOOLS.get(azione))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, False)  # azione, non cartella
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
