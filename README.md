@@ -15,8 +15,14 @@ L'add-on installa anche **NANZIOW Manager** (servizio per la gestione da remoto)
 
 ## Cosa c'e' nel menu
 
-- **LIVE**, **ON DEMAND**: voci che aprono le cartelle giuste di MandraKodi (il percorso trovato viene ricordato per 7 giorni, gli elenchi per 2 minuti).
-- **TOOLS**: una voce che si apre e raccoglie speed test, IP, DNS, stato WireGuard, diagnosi, aggiornamento dei canali e pulizia della cache.
+- **LIVE**: LAST MINUTE, LISTA EVENTI 1, CANALI SPORT e CANALI ITA MISTI.
+- **ON DEMAND**: CERCA FILM-SERIE, SALA 1 e VOD.
+- Le voci aprono le cartelle giuste di MandraKodi: il percorso trovato viene ricordato per 7 giorni, gli elenchi per 2 minuti. Aprire il menu non legge niente da MandraKodi, cosi' resta veloce. Con **TOOLS → AGGIORNA CANALI** si rifa subito la ricerca.
+- **TOOLS**: una voce che si apre e raccoglie, in quest'ordine:
+  SPEED TEST, MOSTRA IP, MOSTRA DNS, STATO WIREGUARD, AGGIORNA NANZIOW TV, AGGIORNA CANALI, UPDATE CODE, PULISCI CACHE, RIVEDI AVVISI e INFO / DIAGNOSI.
+  - *STATO WIREGUARD* dice se WireGuard/WARP e' acceso.
+  - *AGGIORNA NANZIOW TV* chiede a Kodi di controllare subito se c'e' una versione nuova.
+  - *INFO / DIAGNOSI* mostra versioni, utente, stato dei servizi, WireGuard, DNS e l'ultimo aggiornamento dei canali: utile quando qualcosa non va.
 - **Avvisi da remoto**: messaggi scritti nel file `avviso.txt` e mostrati sulle TV (vedi sotto).
 
 L'accesso richiede username e password. L'elenco degli utenti e' in `utenti.txt`.

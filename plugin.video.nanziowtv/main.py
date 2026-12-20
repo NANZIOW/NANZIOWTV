@@ -47,6 +47,7 @@ ICONE = {
     "CERCA FILM-SERIE": "cerca_film_serie.png",
     "SALA 1": "sala_1.png",
     "VOD IPTV 1": "vod.png",
+    "(LISTA 1 (Daddy)": "lista_eventi_1.png",
 }
 
 # Icone dei titoli di sezione (testo del titolo -> file in resources/media)
@@ -221,35 +222,6 @@ def cerca_voce(nome, dentro=""):
     return trova_cartella(SORGENTE, nome, 90)
 
 
-def trova_elemento_cartella(radice, nome, max_letture=25):
-    cercato = pulisci(nome)
-    coda = [radice]
-    viste = set()
-    while coda and len(viste) < max_letture:
-        percorso = coda.pop(0)
-        if percorso in viste:
-            continue
-        viste.add(percorso)
-        elementi = leggi_directory(percorso) or []
-        for el in elementi:
-            if el.get("filetype") == "directory" and cercato in pulisci(el.get("label") or el.get("title")):
-                return el
-        coda.extend(el["file"] for el in elementi
-                    if el.get("filetype") == "directory" and el.get("file"))
-    return None
-
-
-def icona_cartella_mandrakodi(nome, dentro):
-    # Riutilizza la miniatura/logo assegnata alla cartella in MandraKodi.
-    cartella = SORGENTE
-    for passo in dentro.split("/"):
-        cartella = trova_cartella(cartella, passo, 40)
-        if not cartella:
-            return None
-    el = trova_elemento_cartella(cartella, nome, 40)
-    return (el or {}).get("thumbnail") or ((el or {}).get("art") or {}).get("thumb")
-
-
 def mostra(percorso, elementi=None):
     if elementi is None:
         elementi = elenco(percorso)
@@ -351,8 +323,6 @@ def voci_sezione(voci):
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
-        if etichetta == "LISTA EVENTI 1":
-            immagine = icona_cartella_mandrakodi(cerca, dentro) or immagine
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 

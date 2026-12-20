@@ -158,6 +158,22 @@ class TestUltimoAggiornamento(unittest.TestCase):
         self.assertEqual(main.ultimo_aggiornamento_canali(), time.strftime("%d/%m/%Y %H:%M"))
 
 
+class TestVelocitaMenu(unittest.TestCase):
+    def test_lista_eventi_1_ha_la_sua_icona(self):
+        main, reg = carica_main()
+        main.menu()
+        voce = next(v for v in reg.voci if "LISTA EVENTI 1" in v[0])
+        self.assertTrue(voce[1]["thumb"].endswith("lista_eventi_1.png"))
+
+    def test_il_menu_non_legge_mandrakodi(self):
+        main, reg = carica_main()
+        for _ in range(3):
+            main._MEMO.clear()
+            main.menu()
+        self.assertEqual(reg.letture, 0, "aprire il menu non deve toccare MandraKodi")
+        self.assertTrue(any("LISTA EVENTI 1" in v[0] for v in reg.voci))
+
+
 class TestAggiornaCanali(unittest.TestCase):
     def setUp(self):
         self.main, self.reg = carica_main()
