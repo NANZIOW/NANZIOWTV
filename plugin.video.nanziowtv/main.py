@@ -338,9 +338,15 @@ def voci_stream4me():
         # Apre la lista Preferiti gestita da Stream4Me.
         ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
     ]
+    icone_stream4me = {
+        "NOVITÀ": "novita.png",
+        "RICERCA GLOBALE": "ricerca_globale.png",
+        "PREFERITI": "preferiti.png",
+    }
     for etichetta, url in voci:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
-        item.setArt({"fanart": fanart()})
+        immagine = icona(icone_stream4me.get(etichetta))
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
