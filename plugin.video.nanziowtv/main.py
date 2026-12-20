@@ -455,6 +455,7 @@ def info_diagnosi():
         "Kodi: {}".format(xbmc.getInfoLabel("System.BuildVersion") or "?"),
         "Utente: {}".format(leggi_json(FILE_ACCESSO).get("utente") or "-"),
         "MandraKodi installato: {}".format(si_no("System.HasAddon(plugin.video.mandrakodi)")),
+        "Stream4Me installato: {}".format(si_no("System.HasAddon(plugin.video.s4me)")),
         "NANZIOW Manager installato: {}".format(si_no("System.HasAddon(service.nanziow.manager)")),
         "GitHub: {}".format(github),
         "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
