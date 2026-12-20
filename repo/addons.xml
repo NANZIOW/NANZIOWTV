@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.25" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.26" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -47,7 +47,9 @@
 - INFO / DIAGNOSI ora mostra anche se Stream4Me e installato
 - INFO / DIAGNOSI mostra anche WireGuard, DNS e ultimo aggiornamento dei canali
 - TOOLS e' ora una voce che si apre e contiene tutti gli strumenti
-- CERCA AGGIORNAMENTI ora si chiama AGGIORNA NANZIOW TV e i tools hanno un nuovo ordine</news>
+- CERCA AGGIORNAMENTI ora si chiama AGGIORNA NANZIOW TV e i tools hanno un nuovo ordine
+- Menu piu' veloce: tolta la ricerca del logo di LISTA EVENTI 1 in MandraKodi
+- Nuovo logo per LISTA EVENTI 1</news>
     <assets>
       <icon>resources/icon.png</icon>
       <fanart>resources/fanart.jpg</fanart>
