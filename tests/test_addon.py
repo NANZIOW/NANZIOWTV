@@ -65,13 +65,26 @@ class TestMenu(unittest.TestCase):
         self.main.menu()
         etichette = [v[0] for v in self.reg.voci]
         self.assertTrue(any("LAST MINUTE" in e for e in etichette))
-        self.assertTrue(any("SPEED TEST" in e for e in etichette))
-        self.assertTrue(any("UPDATE CODE" in e for e in etichette))
+        # i tools non sono nel menu principale: c'e' solo la voce TOOLS, che si apre
+        self.assertFalse(any("SPEED TEST" in e for e in etichette))
+        voce = next(v for v in self.reg.voci if "TOOLS" in v[0])
+        self.assertIn("action=tools", voce[2])
+        self.assertTrue(self.reg.cartelle[voce[0]])
+
+    def test_dentro_tools_ci_sono_tutte_le_voci(self):
+        self.main.accesso_ok = lambda: True
+        self.main.esegui("action=tools")
+        etichette = [v[0] for v in self.reg.voci]
+        for etichetta, _ in self.main.TOOLS_VOCI:
+            self.assertTrue(any(etichetta in e for e in etichette), etichetta)
+        for label, art, _ in self.reg.voci:
+            self.assertIn("fanart", art, label)
+            self.assertTrue(label.startswith(self.main.PALLINO), label)  # stesso pallino blu
         voce = next(v for v in self.reg.voci if "UPDATE CODE" in v[0])
         self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["avvisi"]))
 
     def test_tools_sono_azioni_e_non_cartelle(self):
-        self.main.menu()
+        self.main.menu_tools()
         for etichetta, _ in self.main.TOOLS_VOCI:
             chiave = [l for l in self.reg.cartelle if etichetta in l]
             self.assertTrue(chiave, etichetta)
@@ -123,8 +136,18 @@ class TestInfo(unittest.TestCase):
         main.esegui("action=info")
         self.assertEqual(len(reg.testi), 1)
         testo = reg.testi[0][1]
-        for parola in ("NANZIOW TV", "Kodi", "Utente", "MandraKodi", "Stream4Me", "Manager", "GitHub", "Data e ora"):
+        for parola in ("NANZIOW TV", "Kodi", "Utente", "MandraKodi", "Stream4Me", "Manager", "GitHub", "WireGuard", "DNS", "Data e ora", "Ultimo aggiornamento canali"):
             self.assertIn(parola, testo)
+
+
+class TestUltimoAggiornamento(unittest.TestCase):
+    def test_mai_poi_data_dopo_aggiorna_canali(self):
+        main, reg = carica_main()
+        main.accesso_ok = lambda: True
+        self.assertEqual(main.ultimo_aggiornamento_canali(), "mai")
+        reg.rpc[main.SORGENTE] = [{"filetype": "directory", "file": "p://lm", "label": "LAST MINUTE"}]
+        main.esegui("action=canali")
+        self.assertEqual(main.ultimo_aggiornamento_canali(), time.strftime("%d/%m/%Y %H:%M"))
 
 
 class TestAggiornaCanali(unittest.TestCase):

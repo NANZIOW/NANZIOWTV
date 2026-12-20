@@ -16,7 +16,7 @@ L'add-on installa anche **NANZIOW Manager** (servizio per la gestione da remoto)
 ## Cosa c'e' nel menu
 
 - **LIVE**, **ON DEMAND**: voci che aprono le cartelle giuste di MandraKodi (il percorso trovato viene ricordato per 7 giorni, gli elenchi per 2 minuti).
-- **TOOLS**: speed test, IP, DNS e pulizia della cache.
+- **TOOLS**: una voce che si apre e raccoglie speed test, IP, DNS, stato WireGuard, diagnosi, aggiornamento dei canali e pulizia della cache.
 - **Avvisi da remoto**: messaggi scritti nel file `avviso.txt` e mostrati sulle TV (vedi sotto).
 
 L'accesso richiede username e password. L'elenco degli utenti e' in `utenti.txt`.

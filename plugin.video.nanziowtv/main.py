@@ -291,11 +291,11 @@ TRICOLORE = ("[COLOR FF2ECC40]\u2022[/COLOR] [COLOR FFFFFFFF]\u2022[/COLOR] "
              "[COLOR FFFF2D2D]\u2022[/COLOR]")
 
 
-def separatore(testo):
+def separatore(testo, azione="nulla"):
     item = xbmcgui.ListItem(label="{0}  [B]{1}[/B]  {0}".format(TRICOLORE, testo))
     immagine = icona(ICONE_SEZIONI.get(testo))
     item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
-    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="nulla"), item, True)
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, True)
 
 
 def fanart():
@@ -369,7 +369,12 @@ def menu():
     if stream4me_installato():
         separatore("STREAM4ME")
         voci_stream4me()
-    separatore("TOOLS")
+    separatore("TOOLS", azione="tools")  # si apre e mostra tutti gli strumenti
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def menu_tools():
+    imposta_sfondo()
     for etichetta, azione in TOOLS_VOCI:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE_TOOLS.get(azione))
@@ -405,7 +410,7 @@ def mostra_ip():
     risultato("MOSTRA IP", "\n".join(righe))
 
 
-def mostra_dns():
+def righe_dns():
     dns1 = xbmc.getInfoLabel("Network.DNS1Address")
     dns2 = xbmc.getInfoLabel("Network.DNS2Address")
     gateway = xbmc.getInfoLabel("Network.GatewayAddress")
@@ -417,27 +422,47 @@ def mostra_dns():
                  "DNS secondario: {}".format(dns2 or "-")]
     if gateway:
         righe.append("Router (gateway): {}".format(gateway))
-    risultato("MOSTRA DNS", "\n".join(righe))
+    return righe
 
 
-def stato_wireguard():
+def mostra_dns():
+    risultato("MOSTRA DNS", "\n".join(righe_dns()))
+
+
+def controlla_warp(timeout=8):
     # la pagina di controllo di Cloudflare dice se il traffico passa da WARP
+    # restituisce (acceso, dati) oppure None se non riesce a controllare
     import urllib.request
     try:
         req = urllib.request.Request("https://www.cloudflare.com/cdn-cgi/trace", headers=USER_AGENT)
-        testo = urllib.request.urlopen(req, timeout=8).read().decode("utf-8")
+        testo = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8")
         dati = dict(r.split("=", 1) for r in testo.splitlines() if "=" in r)
     except Exception:
         xbmc.log("[nanziowtv] wireguard:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        return None
+    return dati.get("warp", "off") in ("on", "plus"), dati
+
+
+def stato_wireguard():
+    controllo = controlla_warp()
+    if controllo is None:
         risultato("STATO WIREGUARD", "Non riesco a controllare.\nVerifica la connessione a internet.")
         return
-    acceso = dati.get("warp", "off") in ("on", "plus")
+    acceso, dati = controllo
     righe = ["WireGuard / WARP: {}".format("ACCESO" if acceso else "SPENTO"),
              "IP pubblico: {}".format(dati.get("ip", "?")),
              "Paese: {}".format(dati.get("loc", "?"))]
     if not acceso:
         righe.append("Attiva WireGuard prima di vedere DAZN.")
     risultato("STATO WIREGUARD", "\n".join(righe))
+
+
+def ultimo_aggiornamento_canali():
+    # i percorsi salvati portano l'ora in cui MandraKodi e' stato controllato l'ultima volta
+    orari = [v.get("t", 0) for v in leggi_json(FILE_PERCORSI).values() if isinstance(v, dict)]
+    if not orari or max(orari) <= 0:
+        return "mai"
+    return time.strftime("%d/%m/%Y %H:%M", time.localtime(max(orari)))
 
 
 def info_diagnosi():
@@ -450,6 +475,11 @@ def info_diagnosi():
         github = "raggiungibile ({} ms)".format(int((time.time() - t0) * 1000))
     except Exception:
         github = "NON raggiungibile"
+    warp = controlla_warp(timeout=5)
+    if warp is None:
+        wireguard = "non verificabile"
+    else:
+        wireguard = "ACCESO" if warp[0] else "SPENTO"
     righe = [
         "NANZIOW TV: {}".format(ADDON.getAddonInfo("version")),
         "Kodi: {}".format(xbmc.getInfoLabel("System.BuildVersion") or "?"),
@@ -458,8 +488,10 @@ def info_diagnosi():
         "Stream4Me installato: {}".format(si_no("System.HasAddon(plugin.video.s4me)")),
         "NANZIOW Manager installato: {}".format(si_no("System.HasAddon(service.nanziow.manager)")),
         "GitHub: {}".format(github),
+        "WireGuard / WARP: {}".format(wireguard),
         "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
-    ]
+        "Ultimo aggiornamento canali: {}".format(ultimo_aggiornamento_canali()),
+    ] + righe_dns()
     FERMATI.set()
     # finestra scorrevole: la finestra OK taglia le righe oltre la quarta
     xbmcgui.Dialog().textviewer("INFO / DIAGNOSI", "\n".join(righe))
@@ -903,6 +935,8 @@ def esegui(paramstring):
             mostra(params["path"])
         elif action == "voce":
             mostra_voce(params["nome"], params.get("dentro", ""))
+        elif action == "tools":
+            menu_tools()
         elif action in AZIONI_TOOLS:
             AZIONI_TOOLS[action]()
             # chiude l'azione: Kodi resta sul menu, sulla voce usata
