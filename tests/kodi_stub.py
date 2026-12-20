@@ -1,0 +1,80 @@
+"""Kodi simulato: permette di importare main.py e provarlo fuori da Kodi."""
+import importlib.util
+import os
+import sys
+import tempfile
+import types
+
+RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADDON_DIR = os.path.join(RADICE, "plugin.video.nanziowtv")
+
+
+class Registro:
+    def __init__(self):
+        self.voci = []        # (label, art, url)
+        self.notifiche = []
+        self.dialoghi_ok = []
+        self.rpc = {}         # percorso -> elenco di file restituiti da "MandraKodi"
+        self.letture = 0
+
+
+def carica_main(profilo=None):
+    """Importa main.py con Kodi finto. Restituisce (modulo, registro)."""
+    profilo = profilo or tempfile.mkdtemp()
+    reg = Registro()
+    sys.argv = ["plugin://plugin.video.nanziowtv/", "1", ""]
+
+    def modulo(nome, **attr):
+        m = types.ModuleType(nome)
+        m.__dict__.update(attr)
+        sys.modules[nome] = m
+
+    class Addon:
+        def getAddonInfo(self, chiave):
+            return ADDON_DIR if chiave == "path" else profilo
+
+    class ListItem:
+        def __init__(self, label="", **k):
+            self.label, self.art = label, {}
+
+        def setArt(self, a):
+            self.art = a
+
+        def setInfo(self, *a):
+            pass
+
+        def setProperty(self, *a):
+            pass
+
+    class Dialog:
+        def notification(self, titolo, testo, icona=None, durata=0):
+            reg.notifiche.append(testo)
+
+        def ok(self, titolo, testo):
+            reg.dialoghi_ok.append(testo)
+
+        def yesno(self, *a):
+            return True
+
+    def rpc(richiesta):
+        import json
+        reg.letture += 1
+        d = json.loads(richiesta)["params"]["directory"]
+        return json.dumps({"result": {"files": reg.rpc.get(d, [])}})
+
+    modulo("xbmc", log=lambda *a: None, LOGERROR=0, executeJSONRPC=rpc,
+           getInfoLabel=lambda x: "", getCondVisibility=lambda x: False,
+           executebuiltin=lambda x: None, sleep=lambda x: None)
+    modulo("xbmcaddon", Addon=Addon)
+    modulo("xbmcgui", ListItem=ListItem, Dialog=Dialog, NOTIFICATION_ERROR=1,
+           NOTIFICATION_INFO=0, DialogProgress=lambda: None)
+    modulo("xbmcplugin",
+           addDirectoryItem=lambda h, url, item, cartella: reg.voci.append((item.label, item.art, url)),
+           endOfDirectory=lambda *a, **k: None, setContent=lambda *a: None,
+           setPluginFanart=lambda *a: None, setResolvedUrl=lambda *a, **k: None)
+    modulo("xbmcvfs", translatePath=lambda p: p)
+
+    spec = importlib.util.spec_from_file_location("main_nanziowtv", os.path.join(ADDON_DIR, "main.py"))
+    main = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(main)
+    return main, reg

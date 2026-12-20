@@ -1,0 +1,120 @@
+import os
+import sys
+import time
+import unittest
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kodi_stub import ADDON_DIR, RADICE, carica_main  # noqa: E402
+
+
+def ts(testo):
+    return time.mktime(time.strptime(testo, "%Y-%m-%d %H:%M"))
+
+
+class TestAvvisi(unittest.TestCase):
+    TESTO = """# commento
+a|*|2026-12-19|2026-12-20|info|una_volta|Primo\\nsecondo
+b|mario||2026-12-25 23:59|urgente|una_volta|Per Mario
+c|*||2026-12-19|info|sempre|Scaduto
+d|*|2027-01-01||info|sempre|Futuro
+e|*|data-sbagliata||info|sempre|Data rotta
+f|luca,anna||||info|sempre|Per luca o anna
+riga rotta
+"""
+
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def ids(self, utente, quando="2026-12-20 12:00"):
+        return [a["id"] for a in self.main.avvisi_validi(self.TESTO, utente, ts(quando))]
+
+    def test_validi_per_utente_e_data(self):
+        self.assertEqual(self.ids(""), ["a"])
+        self.assertEqual(self.ids("mario"), ["a", "b"])
+        self.assertEqual(self.ids("LUCA"), ["a", "f"])
+
+    def test_solo_data_vale_fino_a_fine_giornata(self):
+        self.assertEqual(self.ids("", "2026-12-20 23:59"), ["a"])
+        self.assertEqual(self.ids("", "2026-12-21 00:01"), [])
+
+    def test_a_capo_nel_testo(self):
+        self.assertEqual(self.main.avvisi_validi(self.TESTO, "", ts("2026-12-20 12:00"))[0]["testo"], "Primo\nsecondo")
+
+    def test_una_volta_compare_una_sola_volta(self):
+        self.main.scarica_avviso = lambda: "x|*|||info|una_volta|Una volta\ny|*|||urgente|sempre|Sempre\n"
+        self.main.mostra_avvisi()
+        self.assertEqual(self.reg.notifiche, ["Una volta"])
+        self.assertEqual(self.reg.dialoghi_ok, ["Sempre"])
+        self.reg.notifiche.clear()
+        self.reg.dialoghi_ok.clear()
+        self.main.mostra_avvisi()
+        self.assertEqual(self.reg.notifiche, [])
+        self.assertEqual(self.reg.dialoghi_ok, ["Sempre"])
+
+    def test_avviso_txt_del_repo_si_legge(self):
+        with open(os.path.join(RADICE, "avviso.txt"), encoding="utf-8") as f:
+            self.main.avvisi_validi(f.read(), "x", time.time())  # non deve dare errori
+
+
+class TestMenu(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def test_menu_si_costruisce(self):
+        self.main.menu()
+        etichette = [v[0] for v in self.reg.voci]
+        self.assertTrue(any("LAST MINUTE" in e for e in etichette))
+        self.assertTrue(any("SPEED TEST" in e for e in etichette))
+
+    def test_ogni_voce_ha_lo_sfondo(self):
+        self.main.menu()
+        for label, art, _ in self.reg.voci:
+            self.assertIn("fanart", art, label)
+
+    def test_icone_indicate_nel_codice_esistono(self):
+        cartella = os.path.join(ADDON_DIR, "resources", "media")
+        for tabella in (self.main.ICONE, self.main.ICONE_SEZIONI, self.main.ICONE_TOOLS):
+            for nome in tabella.values():
+                self.assertTrue(os.path.isfile(os.path.join(cartella, nome)), nome)
+
+    def test_fanart_esiste(self):
+        self.assertTrue(os.path.isfile(self.main.fanart()))
+
+
+class TestCache(unittest.TestCase):
+    def test_elenco_dalla_cache_la_seconda_volta(self):
+        main, reg = carica_main()
+        reg.rpc["plugin://x/"] = [{"filetype": "file", "file": "p://1", "label": "a"}]
+        main.elenco("plugin://x/")
+        self.assertEqual(reg.letture, 1)
+        main._MEMO.clear()
+        main.elenco("plugin://x/")
+        self.assertEqual(reg.letture, 1)  # arriva dalla cache su disco
+
+    def test_voce_trovata_e_ricordata(self):
+        main, reg = carica_main()
+        reg.rpc[main.SORGENTE] = [{"filetype": "directory", "file": "plugin://m/a", "label": "LAST MINUTE"}]
+        reg.rpc["plugin://m/a"] = [{"filetype": "file", "file": "p://v", "label": "video"}]
+        main.mostra_voce("LAST MINUTE", "")
+        prime = reg.letture
+        main._MEMO.clear()
+        main.mostra_voce("LAST MINUTE", "")
+        self.assertLessEqual(reg.letture - prime, 1)
+
+
+class TestPacchetto(unittest.TestCase):
+    def test_addon_xml_valido(self):
+        radice = ET.parse(os.path.join(ADDON_DIR, "addon.xml")).getroot()
+        self.assertEqual(radice.get("id"), "plugin.video.nanziowtv")
+        self.assertTrue(radice.get("version"))
+
+    def test_file_referenziati_in_addon_xml_esistono(self):
+        radice = ET.parse(os.path.join(ADDON_DIR, "addon.xml")).getroot()
+        for tag in ("icon", "fanart"):
+            for el in radice.iter(tag):
+                self.assertTrue(os.path.isfile(os.path.join(ADDON_DIR, el.text.strip())), el.text)
+
+
+if __name__ == "__main__":
+    unittest.main()
