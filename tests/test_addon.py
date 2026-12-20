@@ -123,7 +123,7 @@ class TestInfo(unittest.TestCase):
         main.esegui("action=info")
         self.assertEqual(len(reg.testi), 1)
         testo = reg.testi[0][1]
-        for parola in ("NANZIOW TV", "Kodi", "Utente", "MandraKodi", "Manager", "GitHub", "Data e ora"):
+        for parola in ("NANZIOW TV", "Kodi", "Utente", "MandraKodi", "Stream4Me", "Manager", "GitHub", "Data e ora"):
             self.assertIn(parola, testo)
 
 
