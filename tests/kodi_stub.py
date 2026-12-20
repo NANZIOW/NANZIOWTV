@@ -12,6 +12,8 @@ ADDON_DIR = os.path.join(RADICE, "plugin.video.nanziowtv")
 class Registro:
     def __init__(self):
         self.voci = []        # (label, art, url)
+        self.cartelle = {}    # label -> e' una cartella?
+        self.fine = []        # chiamate a endOfDirectory
         self.notifiche = []
         self.dialoghi_ok = []
         self.rpc = {}         # percorso -> elenco di file restituiti da "MandraKodi"
@@ -69,8 +71,8 @@ def carica_main(profilo=None):
     modulo("xbmcgui", ListItem=ListItem, Dialog=Dialog, NOTIFICATION_ERROR=1,
            NOTIFICATION_INFO=0, DialogProgress=lambda: None)
     modulo("xbmcplugin",
-           addDirectoryItem=lambda h, url, item, cartella: reg.voci.append((item.label, item.art, url)),
-           endOfDirectory=lambda *a, **k: None, setContent=lambda *a: None,
+           addDirectoryItem=lambda h, url, item, cartella: (reg.voci.append((item.label, item.art, url)), reg.cartelle.update({item.label: cartella})),
+           endOfDirectory=lambda *a, **k: reg.fine.append(k), setContent=lambda *a: None,
            setPluginFanart=lambda *a: None, setResolvedUrl=lambda *a, **k: None)
     modulo("xbmcvfs", translatePath=lambda p: p)
 

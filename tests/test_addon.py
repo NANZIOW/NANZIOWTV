@@ -67,6 +67,29 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(any("LAST MINUTE" in e for e in etichette))
         self.assertTrue(any("SPEED TEST" in e for e in etichette))
 
+    def test_tools_sono_azioni_e_non_cartelle(self):
+        self.main.menu()
+        for etichetta, _ in self.main.TOOLS_VOCI:
+            chiave = [l for l in self.reg.cartelle if etichetta in l]
+            self.assertTrue(chiave, etichetta)
+            self.assertFalse(self.reg.cartelle[chiave[0]], etichetta)
+
+    def test_tool_chiude_l_azione(self):
+        self.main.accesso_ok = lambda: True
+        self.main.AZIONI_TOOLS["ip"] = lambda: None
+        self.reg.fine.clear()
+        self.main.esegui("action=ip")
+        self.assertEqual(self.reg.fine, [{"succeeded": False, "cacheToDisc": False}])
+
+    def test_ogni_tool_ha_la_sua_funzione(self):
+        for _, azione in self.main.TOOLS_VOCI:
+            self.assertIn(azione, self.main.AZIONI_TOOLS, azione)
+            self.assertIn(azione, self.main.ICONE_TOOLS, azione)
+
+    def test_i_tools_non_ricostruiscono_il_menu(self):
+        self.main.risultato("T", "x")
+        self.assertEqual(self.reg.voci, [])
+
     def test_ogni_voce_ha_lo_sfondo(self):
         self.main.menu()
         for label, art, _ in self.reg.voci:

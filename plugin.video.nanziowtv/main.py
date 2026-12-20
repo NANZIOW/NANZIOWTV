@@ -62,10 +62,16 @@ ICONE_TOOLS = {
     "ip": "mostra_ip.png",
     "dns": "mostra_dns.png",
     "cache": "pulisci_cache.png",
+    "wireguard": "mostra_ip.png",
+    "info": "tools.png",
+    "aggiorna": "tools.png",
+    "avvisi": "tools.png",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
-              ("MOSTRA DNS", "dns"), ("PULISCI CACHE", "cache")]
+              ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
+              ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
+              ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
 # E' una notifica, non una finestra: non blocca e non va chiusa a mano.
@@ -365,7 +371,7 @@ def menu():
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE_TOOLS.get(azione))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
-        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, True)
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, False)  # azione, non cartella
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
@@ -374,7 +380,6 @@ def menu():
 def risultato(titolo, testo):
     FERMATI.set()
     xbmcgui.Dialog().ok(titolo, testo)
-    menu()
 
 
 def mostra_ip():
@@ -412,12 +417,73 @@ def mostra_dns():
     risultato("MOSTRA DNS", "\n".join(righe))
 
 
+def stato_wireguard():
+    # la pagina di controllo di Cloudflare dice se il traffico passa da WARP
+    import urllib.request
+    try:
+        req = urllib.request.Request("https://www.cloudflare.com/cdn-cgi/trace", headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=8).read().decode("utf-8")
+        dati = dict(r.split("=", 1) for r in testo.splitlines() if "=" in r)
+    except Exception:
+        xbmc.log("[nanziowtv] wireguard:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        risultato("STATO WIREGUARD", "Non riesco a controllare.\nVerifica la connessione a internet.")
+        return
+    acceso = dati.get("warp", "off") in ("on", "plus")
+    righe = ["WireGuard / WARP: {}".format("ACCESO" if acceso else "SPENTO"),
+             "IP pubblico: {}".format(dati.get("ip", "?")),
+             "Paese: {}".format(dati.get("loc", "?"))]
+    if not acceso:
+        righe.append("Attiva WireGuard prima di vedere DAZN.")
+    risultato("STATO WIREGUARD", "\n".join(righe))
+
+
+def info_diagnosi():
+    def si_no(condizione):
+        return "si" if xbmc.getCondVisibility(condizione) else "NO"
+    t0 = time.time()
+    try:
+        import urllib.request
+        urllib.request.urlopen(urllib.request.Request(URL_AVVISO, headers=USER_AGENT), timeout=6).read(1)
+        github = "raggiungibile ({} ms)".format(int((time.time() - t0) * 1000))
+    except Exception:
+        github = "NON raggiungibile"
+    righe = [
+        "NANZIOW TV: {}".format(ADDON.getAddonInfo("version")),
+        "Kodi: {}".format(xbmc.getInfoLabel("System.BuildVersion") or "?"),
+        "Utente: {}".format(leggi_json(FILE_ACCESSO).get("utente") or "-"),
+        "MandraKodi installato: {}".format(si_no("System.HasAddon(plugin.video.mandrakodi)")),
+        "NANZIOW Manager installato: {}".format(si_no("System.HasAddon(service.nanziow.manager)")),
+        "GitHub: {}".format(github),
+        "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
+    ]
+    risultato("INFO / DIAGNOSI", "\n".join(righe))
+
+
+def cerca_aggiornamenti():
+    xbmc.executebuiltin("UpdateAddonRepos")
+    avviso("Controllo aggiornamenti avviato. Se c'e' una versione nuova Kodi la installa da solo. "
+           "Versione attuale: {}".format(ADDON.getAddonInfo("version")), durata=7000)
+
+
+def rivedi_avvisi():
+    # dimentica gli avvisi gia' visti e riscarica avviso.txt
+    for nome in (FILE_VISTI, FILE_AVVISI):
+        try:
+            os.remove(file_profilo(nome))
+        except OSError:
+            pass
+    utente = leggi_json(FILE_ACCESSO).get("utente", "")
+    if not avvisi_validi(scarica_avviso(), utente, time.time()):
+        avviso("Nessun avviso attivo in questo momento.")
+        return
+    mostra_avvisi()
+
+
 def pulisci_cache():
     if not xbmcgui.Dialog().yesno(
             "PULISCI CACHE",
             "Cancello le miniature salvate e i vecchi pacchetti scaricati.\n"
             "Le immagini si riscaricano da sole. Continuare?"):
-        menu()
         return
     file_tolti = 0
     byte_tolti = 0
@@ -703,6 +769,10 @@ AZIONI_TOOLS = {
     "ip": mostra_ip,
     "dns": mostra_dns,
     "cache": pulisci_cache,
+    "wireguard": stato_wireguard,
+    "info": info_diagnosi,
+    "aggiorna": cerca_aggiornamenti,
+    "avvisi": rivedi_avvisi,
 }
 
 
@@ -732,6 +802,8 @@ def esegui(paramstring):
             mostra_voce(params["nome"], params.get("dentro", ""))
         elif action in AZIONI_TOOLS:
             AZIONI_TOOLS[action]()
+            # chiude l'azione: Kodi resta sul menu, sulla voce usata
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
         else:
             menu()
             mostra_avvisi()  # dopo il menu, cosi' non rallenta l'apertura
