@@ -53,6 +53,7 @@ ICONE_SEZIONI = {
     "LIVE": "live.png",
     "ON DEMAND": "on_demand.png",
     "TOOLS": "tools.png",
+    "STREAM4ME": "stream4me.PNG",
 }
 
 # Icone dei TOOLS (azione -> file in resources/media)
@@ -339,9 +340,9 @@ def voci_stream4me():
         ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
     ]
     icone_stream4me = {
-        "NOVITÀ": "novita.png",
-        "RICERCA GLOBALE": "ricerca_globale.png",
-        "PREFERITI": "preferiti.png",
+        "NOVITÀ": "novità.PNG",
+        "RICERCA GLOBALE": "ricercaglobale.PNG",
+        "PREFERITI": "preferiti.PNG",
     }
     for etichetta, url in voci:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
