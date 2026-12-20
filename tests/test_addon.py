@@ -105,6 +105,17 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(os.path.isfile(self.main.fanart()))
 
 
+class TestInfo(unittest.TestCase):
+    def test_info_mostra_tutte_le_righe_in_finestra_scorrevole(self):
+        main, reg = carica_main()
+        main.accesso_ok = lambda: True
+        main.esegui("action=info")
+        self.assertEqual(len(reg.testi), 1)
+        testo = reg.testi[0][1]
+        for parola in ("NANZIOW TV", "Kodi", "Utente", "MandraKodi", "Manager", "GitHub", "Data e ora"):
+            self.assertIn(parola, testo)
+
+
 class TestAggiornaCanali(unittest.TestCase):
     def setUp(self):
         self.main, self.reg = carica_main()

@@ -13,6 +13,7 @@ class Registro:
     def __init__(self):
         self.voci = []        # (label, art, url)
         self.cartelle = {}    # label -> e' una cartella?
+        self.testi = []       # finestre scorrevoli mostrate
         self.fine = []        # chiamate a endOfDirectory
         self.notifiche = []
         self.dialoghi_ok = []
@@ -57,6 +58,9 @@ def carica_main(profilo=None):
 
         def yesno(self, *a):
             return True
+
+        def textviewer(self, *a):
+            reg.testi.append(a)
 
     class Progresso:
         def create(self, *a): pass

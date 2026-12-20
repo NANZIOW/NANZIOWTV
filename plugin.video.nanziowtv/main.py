@@ -457,7 +457,9 @@ def info_diagnosi():
         "GitHub: {}".format(github),
         "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
     ]
-    risultato("INFO / DIAGNOSI", "\n".join(righe))
+    FERMATI.set()
+    # finestra scorrevole: la finestra OK taglia le righe oltre la quarta
+    xbmcgui.Dialog().textviewer("INFO / DIAGNOSI", "\n".join(righe))
 
 
 def cerca_aggiornamenti():
