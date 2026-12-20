@@ -316,6 +316,13 @@ def voci_sezione(voci):
 
 
 def stream4me_installato():
+    # Prima usa il controllo nativo di Kodi; il fallback copre le versioni
+    # che non espongono correttamente System.HasAddon.
+    try:
+        if xbmc.getCondVisibility("System.HasAddon(plugin.video.s4me)"):
+            return True
+    except Exception:
+        pass
     try:
         xbmcaddon.Addon("plugin.video.s4me")
         return True
