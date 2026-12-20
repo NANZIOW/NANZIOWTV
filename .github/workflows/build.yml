@@ -21,21 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 generate_repo.py
-      - name: Commit e push solo se cambia qualcosa
+      - name: Genera il repository e pubblica solo se cambia qualcosa
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add repo repository.zip
-          if git diff --cached --quiet; then
-            echo "Nessuna modifica, niente da committare."
-            exit 0
-          fi
-          git commit -m "Aggiorna repo"
-          # se nel frattempo e' arrivato un altro push, riallinea e riprova
+          # I file in repo/ derivano tutti dal codice: se nel frattempo e' arrivato un altro push,
+          # non si fa il rebase (darebbe conflitti sugli zip), ma si riparte dall'ultima versione
+          # di main e si rigenera tutto.
           for tentativo in 1 2 3 4 5; do
-            git pull --rebase origin main && git push && exit 0
-            echo "Push fallito (tentativo $tentativo), riprovo..."
+            git fetch origin main
+            git reset --hard origin/main
+            python3 generate_repo.py
+            git add repo repository.zip
+            if git diff --cached --quiet; then
+              echo "Nessuna modifica, niente da committare."
+              exit 0
+            fi
+            git commit -m "Aggiorna repo"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push fallito (tentativo $tentativo), riparto dall'ultima versione di main..."
             sleep $((tentativo * 3))
           done
           exit 1
