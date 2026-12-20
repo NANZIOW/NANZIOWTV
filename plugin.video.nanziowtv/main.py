@@ -67,12 +67,19 @@ ICONE_TOOLS = {
     "info": "tools.png",
     "aggiorna": "tools.png",
     "avvisi": "tools.png",
+    "update_code": "tools.png",
+}
+
+# Logo MandraKodi originale, gia' usato nella schermata iniziale dell'addon.
+ICONE_TOOLS_URL = {
+    "update_code": "https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
               ("AGGIORNA CANALI", "canali"), ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
-              ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache")]
+              ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache"),
+              ("UPDATE CODE", "update_code")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
 # E' una notifica, non una finestra: non blocca e non va chiusa a mano.
@@ -370,7 +377,7 @@ def menu():
     separatore("TOOLS")
     for etichetta, azione in TOOLS_VOCI:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
-        immagine = icona(ICONE_TOOLS.get(azione))
+        immagine = ICONE_TOOLS_URL.get(azione) or icona(ICONE_TOOLS.get(azione))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, False)  # azione, non cartella
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
@@ -511,6 +518,70 @@ def aggiorna_canali():
         avviso("FONTE NON RAGGIUNGIBILE", True)
     else:
         avviso("Canali aggiornati")
+
+
+def update_code():
+    # Aggiorna i due moduli dell'add-on MandraKodi, non quelli di Nanziow TV.
+    addon_id_mandrakodi = "plugin.video.mandrakodi"
+    try:
+        percorso_addon = xbmcvfs.translatePath(
+            xbmcaddon.Addon(id=addon_id_mandrakodi).getAddonInfo("path"))
+    except Exception:
+        risultato("UPDATE CODE", "MandraKodi non risulta installato.")
+        return
+
+    import urllib.request
+    import tempfile
+
+    files = ("launcher.py", "myResolver.py")
+    esiti = []
+    for nome in files:
+        percorso = os.path.join(percorso_addon, nome)
+        if not os.path.isfile(percorso):
+            esiti.append("{}: file locale non trovato.".format(nome))
+            continue
+        try:
+            with open(percorso, "r", encoding="utf-8") as f:
+                contenuto_locale = f.read()
+            versione_locale = re.search(
+                r"""(?m)^versione=['"]([^'"]+)['"]""",
+                contenuto_locale)
+            if not versione_locale:
+                esiti.append("{}: versione locale non leggibile; file lasciato invariato.".format(nome))
+                continue
+
+            url = "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/{}".format(nome)
+            richiesta = urllib.request.Request(url, headers=USER_AGENT)
+            with urllib.request.urlopen(richiesta, timeout=30) as risposta:
+                contenuto_remoto = risposta.read().decode("utf-8")
+            versione_remota = re.search(
+                r"""(?m)^versione=['"]([^'"]+)['"]""",
+                contenuto_remoto)
+            if not versione_remota:
+                esiti.append("{}: versione remota non leggibile; file lasciato invariato.".format(nome))
+                continue
+            if versione_locale.group(1) == versione_remota.group(1):
+                esiti.append("{}: gia' aggiornato ({})".format(nome, versione_locale.group(1)))
+                continue
+
+            # Scrittura atomica: in caso di errore il file originale resta intatto.
+            fd, temporaneo = tempfile.mkstemp(prefix=nome + ".", suffix=".tmp", dir=percorso_addon)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
+                    f.write(contenuto_remoto.replace("\\r\\n", "\\n").replace("\\r", "\\n"))
+                os.replace(temporaneo, percorso)
+            except Exception:
+                try:
+                    os.remove(temporaneo)
+                except OSError:
+                    pass
+                raise
+            esiti.append("{}: aggiornato {} → {}".format(
+                nome, versione_locale.group(1), versione_remota.group(1)))
+        except Exception as errore:
+            xbmc.log("[nanziowtv] UPDATE CODE {}: {}".format(nome, traceback.format_exc()), xbmc.LOGERROR)
+            esiti.append("{}: errore durante il controllo/aggiornamento ({}).".format(nome, errore))
+    risultato("UPDATE CODE", "\\n".join(esiti))
 
 
 def pulisci_cache():
@@ -808,6 +879,7 @@ AZIONI_TOOLS = {
     "info": info_diagnosi,
     "aggiorna": cerca_aggiornamenti,
     "avvisi": rivedi_avvisi,
+    "update_code": update_code,
 }
 
 
