@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.24" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.25" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -33,8 +33,8 @@
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
 - Icone e sfondo con il logo per tutte le voci del menu
-- LISTA EVENTI usa il logo originale della cartella in MandraKodi e mantiene lo sfondo NANZIOW TV durante la navigazione
-- Nuova voce LISTA EVENTI collegata a SPORT / LISTE EVENTI di MandraKodi
+- LISTA EVENTI 1 posizionata subito sotto LAST MINUTE; mantiene il logo originale di MandraKodi e lo sfondo NANZIOW TV
+- Voce LISTA EVENTI 1 collegata a SPORT / LISTE EVENTI di MandraKodi
 - Menu con pallini blu e titoli con pallini tricolore
 - Avvisi da remoto (messaggi che arrivano dal file avviso.txt)
 - Piu' veloce: cache dei percorsi e degli elenchi
