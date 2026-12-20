@@ -325,14 +325,15 @@ def stream4me_installato():
 
 def voci_stream4me():
     voci = [
-        ("NOVITÀ", "news"),
-        ("RICERCA GLOBALE", "search"),
-        ("PREFERITI", "favorites"),
+        ("NOVITÀ", "plugin://plugin.video.s4me/?channel=news&action=mainlist"),
+        # Apre direttamente la Ricerca Globale originale di Stream4Me.
+        ("RICERCA GLOBALE", "plugin://plugin.video.s4me/?channel=globalsearch&action=Search&mode=all"),
+        # Apre la lista Preferiti gestita da Stream4Me.
+        ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
     ]
-    for etichetta, canale in voci:
+    for etichetta, url in voci:
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         item.setArt({"fanart": fanart()})
-        url = "plugin://plugin.video.s4me/?channel={}&action=mainlist".format(canale)
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
