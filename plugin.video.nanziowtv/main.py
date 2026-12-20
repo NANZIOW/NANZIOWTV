@@ -30,6 +30,7 @@ VOCI_FISSE = [
     ("LAST MINUTE", "LAST MINUTE", ""),
     ("CANALI SPORT", "SKY (M3U8)", ""),
     ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
+    ("LISTA EVENTI", "(LISTA 1 (Daddy)", "SPORT/LISTE EVENTI"),
 ]
 
 VOCI_ON_DEMAND = [
