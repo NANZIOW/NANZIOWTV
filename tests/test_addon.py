@@ -108,6 +108,14 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(os.path.isfile(self.main.fanart()))
 
 
+class TestStruttura(unittest.TestCase):
+    def test_ogni_cartella_addon_ha_addon_xml(self):
+        # evita cartelle copiate o con il nome sbagliato (es. plugin.video.nanziow.tv)
+        for nome in os.listdir(RADICE):
+            if nome.startswith(("plugin.", "service.", "repository.")) and os.path.isdir(os.path.join(RADICE, nome)):
+                self.assertTrue(os.path.isfile(os.path.join(RADICE, nome, "addon.xml")), nome)
+
+
 class TestInfo(unittest.TestCase):
     def test_info_mostra_tutte_le_righe_in_finestra_scorrevole(self):
         main, reg = carica_main()
