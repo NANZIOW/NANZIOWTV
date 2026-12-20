@@ -1,0 +1,923 @@
+# -*- coding: utf-8 -*-
+import json
+import os
+import re
+import sys
+import threading
+import time
+import traceback
+from urllib.parse import urlencode, parse_qsl
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcplugin
+import xbmcvfs
+
+ADDON = xbmcaddon.Addon()
+HANDLE = int(sys.argv[1])
+BASE_URL = sys.argv[0]
+TITOLO = "NANZIOW TV"
+SORGENTE = "plugin://plugin.video.mandrakodi/"
+USER_AGENT = {"User-Agent": "Mozilla/5.0"}
+
+# Ferma il thread che chiude le finestre OK, cosi' i nostri messaggi restano a schermo
+FERMATI = threading.Event()
+
+# (nome mostrato, nome della cartella da cercare, percorso dentro cui cercarla)
+# Il percorso puo' avere piu' livelli separati da "/", per esempio "ON DEMAND/MOVIE CLUB"
+VOCI_FISSE = [
+    ("LAST MINUTE", "LAST MINUTE", ""),
+    ("CANALI SPORT", "SKY (M3U8)", ""),
+    ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
+]
+
+VOCI_ON_DEMAND = [
+    ("CERCA FILM-SERIE", "CERCA FILM-SERIE", "ON DEMAND/MOVIE CLUB"),
+    ("SALA 1", "SALA 1", "ON DEMAND/MOVIE CLUB"),
+    ("VOD", "VOD IPTV 1", "ON DEMAND/MOVIE CLUB"),
+]
+
+# Icone delle voci del menu (nome cercato -> file in resources/media)
+ICONE = {
+    "LAST MINUTE": "last_minute.png",
+    "SKY (M3U8)": "canali_sport.png",
+    "ITA DADDY (Online)": "canali_misti.png",
+    "CERCA FILM-SERIE": "cerca_film_serie.png",
+    "SALA 1": "sala_1.png",
+    "VOD IPTV 1": "vod.png",
+}
+
+# Icone dei titoli di sezione (testo del titolo -> file in resources/media)
+ICONE_SEZIONI = {
+    "LIVE": "live.png",
+    "ON DEMAND": "on_demand.png",
+    "TOOLS": "tools.png",
+    "STREAM4ME": "stream4me.PNG",
+}
+
+# Icone dei TOOLS (azione -> file in resources/media)
+ICONE_TOOLS = {
+    "speedtest": "speed_test.png",
+    "ip": "mostra_ip.png",
+    "dns": "mostra_dns.png",
+    "cache": "pulisci_cache.png",
+    "wireguard": "mostra_ip.png",
+    "canali": "tools.png",
+    "info": "tools.png",
+    "aggiorna": "tools.png",
+    "avvisi": "tools.png",
+    "update_code": "tools.png",
+}
+
+TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
+              ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
+              ("AGGIORNA CANALI", "canali"), ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
+              ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache"),
+              ("UPDATE CODE", "update_code")]
+
+# Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
+# E' una notifica, non una finestra: non blocca e non va chiusa a mano.
+AVVISI_VOCE = {
+    "LAST MINUTE": "ATTIVARE WIREGUARD PRIMA DI VEDERE DAZN",
+    "SKY (M3U8)": "ATTIVARE WIREGUARD PRIMA DI VEDERE DAZN",
+}
+
+# Cache dei percorsi trovati: evita di rileggere decine di cartelle a ogni apertura
+FILE_PERCORSI = "percorsi.json"
+GIORNI_CACHE = 7
+
+# Cache breve degli elenchi mostrati: tornando indietro o riaprendo una voce l'elenco e' immediato
+FILE_ELENCHI = "elenchi.json"
+SECONDI_ELENCHI = 120
+MAX_ELENCHI = 15
+
+
+# --- UTILITA' --------------------------------------------------------------
+
+def build_url(**params):
+    return "{}?{}".format(BASE_URL, urlencode(params))
+
+
+def avviso(testo, errore=False, durata=5000):
+    icona = xbmcgui.NOTIFICATION_ERROR if errore else xbmcgui.NOTIFICATION_INFO
+    xbmcgui.Dialog().notification(TITOLO, testo, icona, durata)
+
+
+def messaggio(testo):
+    FERMATI.set()
+    xbmcgui.Dialog().ok(TITOLO, testo)
+
+
+def pulisci(testo):
+    senza_tag = re.sub(r"\[/?[A-Za-z]+[^\]]*\]", "", testo or "")
+    return re.sub(r"[\W_]+", "", senza_tag).lower()
+
+
+def file_profilo(nome):
+    cartella = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
+    if not os.path.isdir(cartella):
+        os.makedirs(cartella)
+    return os.path.join(cartella, nome)
+
+
+def leggi_json(nome):
+    try:
+        with open(file_profilo(nome), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def scrivi_json(nome, dati):
+    try:
+        with open(file_profilo(nome), "w", encoding="utf-8") as f:
+            json.dump(dati, f)
+    except Exception:
+        xbmc.log("[nanziowtv] scrittura {}:\n{}".format(nome, traceback.format_exc()), xbmc.LOGERROR)
+
+
+# --- NAVIGAZIONE IN MANDRAKODI ---------------------------------------------
+
+_MEMO = {}  # percorso -> elenco, valido solo durante questa esecuzione
+
+
+def leggi_directory(percorso):
+    # durante una ricerca la stessa cartella veniva riletta piu' volte
+    if percorso in _MEMO:
+        return _MEMO[percorso]
+    richiesta = {
+        "jsonrpc": "2.0", "id": 1, "method": "Files.GetDirectory",
+        "params": {"directory": percorso, "media": "video",
+                   "properties": ["title", "plot", "art", "thumbnail"]},
+    }
+    risposta = json.loads(xbmc.executeJSONRPC(json.dumps(richiesta)))
+    if "error" in risposta:
+        xbmc.log("[nanziowtv] errore su {}: {}".format(percorso, risposta["error"]), xbmc.LOGERROR)
+        return None
+    elementi = risposta.get("result", {}).get("files", []) or []
+    _MEMO[percorso] = elementi
+    return elementi
+
+
+def alleggerisci(el):
+    # tiene solo i campi che servono, cosi' il file di cache resta piccolo
+    thumb = (el.get("art") or {}).get("thumb")
+    leggero = {k: el[k] for k in ("label", "title", "file", "filetype", "plot", "thumbnail") if el.get(k)}
+    if thumb:
+        leggero["art"] = {"thumb": thumb}
+    return leggero
+
+
+def elenco(percorso):
+    # elenco della cartella: prima dalla cache breve, altrimenti da MandraKodi
+    adesso = time.time()
+    cache = leggi_json(FILE_ELENCHI)
+    voce = cache.get(percorso)
+    if voce and adesso - voce.get("t", 0) < SECONDI_ELENCHI:
+        return voce["files"]
+    elementi = leggi_directory(percorso)
+    if elementi:
+        cache = {k: v for k, v in cache.items() if adesso - v.get("t", 0) < SECONDI_ELENCHI}
+        cache[percorso] = {"t": adesso, "files": [alleggerisci(el) for el in elementi]}
+        if len(cache) > MAX_ELENCHI:
+            for k in sorted(cache, key=lambda k: cache[k]["t"])[:len(cache) - MAX_ELENCHI]:
+                del cache[k]
+        scrivi_json(FILE_ELENCHI, cache)
+    return elementi
+
+
+def trova_cartella(radice, nome, max_letture=25):
+    cercato = pulisci(nome)
+    coda = [radice]
+    viste = set()
+    while coda and len(viste) < max_letture:
+        percorso = coda.pop(0)
+        if percorso in viste:
+            continue
+        viste.add(percorso)
+        cartelle = [el for el in (leggi_directory(percorso) or [])
+                    if el.get("filetype") == "directory" and el.get("file")]
+        for el in cartelle:
+            if cercato in pulisci(el.get("label") or el.get("title")):
+                return el["file"]
+        coda.extend(el["file"] for el in cartelle)
+    return None
+
+
+def cerca_voce(nome, dentro=""):
+    # prima cerca dentro il percorso indicato, poi in tutto MandraKodi
+    if dentro:
+        cartella = SORGENTE
+        for passo in dentro.split("/"):
+            cartella = trova_cartella(cartella, passo, 40)
+            if not cartella:
+                break
+        if cartella:
+            trovata = trova_cartella(cartella, nome, 40)
+            if trovata:
+                return trovata
+    return trova_cartella(SORGENTE, nome, 90)
+
+
+def mostra(percorso, elementi=None):
+    if elementi is None:
+        elementi = elenco(percorso)
+    if elementi is None:
+        avviso("Impossibile leggere MandraKodi", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    xbmcplugin.setContent(HANDLE, "videos")
+    imposta_sfondo()
+    sfondo = fanart()
+    for el in elementi:
+        try:
+            nome = el.get("label") or el.get("title") or "?"
+            item = xbmcgui.ListItem(label=nome)
+            thumb = (el.get("art") or {}).get("thumb") or el.get("thumbnail")
+            item.setArt({"thumb": str(thumb), "fanart": sfondo} if thumb else {"fanart": sfondo})
+            if el.get("filetype") == "directory":
+                url = build_url(action="dir", path=el["file"])
+                xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
+            else:
+                item.setInfo("video", {"title": nome, "plot": el.get("plot", "")})
+                item.setProperty("IsPlayable", "true")
+                url = build_url(action="play", path=el["file"])
+                xbmcplugin.addDirectoryItem(HANDLE, url, item, False)
+        except Exception:
+            xbmc.log("[nanziowtv] voce saltata:\n" + traceback.format_exc(), xbmc.LOGERROR)
+    xbmcplugin.endOfDirectory(HANDLE)
+
+
+def mostra_voce(nome, dentro=""):
+    if nome in AVVISI_VOCE:
+        avviso(AVVISI_VOCE[nome], durata=7000)
+    chiave = "{}|{}".format(nome, dentro)
+    percorsi = leggi_json(FILE_PERCORSI)
+
+    # 1) percorso gia' trovato in precedenza e ancora valido
+    voce = percorsi.get(chiave)
+    if voce and time.time() - voce.get("t", 0) < GIORNI_CACHE * 86400:
+        elementi = elenco(voce["path"])
+        if elementi:
+            mostra(voce["path"], elementi)
+            return
+    percorsi.pop(chiave, None)  # scaduto o non piu' valido: si cerca di nuovo
+
+    # 2) ricerca vera e propria, poi si salva il risultato
+    trovata = cerca_voce(nome, dentro)
+    if not trovata:
+        scrivi_json(FILE_PERCORSI, percorsi)
+        avviso("'{}' non trovata in MandraKodi".format(nome), True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    percorsi[chiave] = {"path": trovata, "t": time.time()}
+    scrivi_json(FILE_PERCORSI, percorsi)
+    mostra(trovata)
+
+
+# --- MENU ------------------------------------------------------------------
+
+# Stile delle voci come nel menu di MandraKodi: pallino blu e testo bianco
+PALLINO = "[COLOR FF1E90FF]\u2022[/COLOR] "
+
+
+def etichetta_voce(testo):
+    return PALLINO + testo
+
+
+# Pallini verde-bianco-rosso ai lati dei titoli di sezione
+TRICOLORE = ("[COLOR FF2ECC40]\u2022[/COLOR] [COLOR FFFFFFFF]\u2022[/COLOR] "
+             "[COLOR FFFF2D2D]\u2022[/COLOR]")
+
+
+def separatore(testo):
+    item = xbmcgui.ListItem(label="{0}  [B]{1}[/B]  {0}".format(TRICOLORE, testo))
+    immagine = icona(ICONE_SEZIONI.get(testo))
+    item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="nulla"), item, True)
+
+
+def fanart():
+    # sfondo dietro le liste: il logo di NANZIOW TV attenuato
+    return os.path.join(xbmcvfs.translatePath(ADDON.getAddonInfo("path")), "resources", "fanart.jpg")
+
+
+def imposta_sfondo():
+    try:
+        xbmcplugin.setPluginFanart(HANDLE, fanart())
+    except Exception:
+        pass  # su alcune versioni di Kodi non esiste: lo sfondo arriva dai singoli elementi
+
+
+def icona(nome):
+    if not nome:
+        return None
+    return os.path.join(xbmcvfs.translatePath(ADDON.getAddonInfo("path")), "resources", "media", nome)
+
+
+def voci_sezione(voci):
+    for etichetta, cerca, dentro in voci:
+        url = build_url(action="voce", nome=cerca, dentro=dentro)
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
+        immagine = icona(ICONE.get(cerca))
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+        xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
+
+
+def stream4me_installato():
+    # Prima usa il controllo nativo di Kodi; il fallback copre le versioni
+    # che non espongono correttamente System.HasAddon.
+    try:
+        if xbmc.getCondVisibility("System.HasAddon(plugin.video.s4me)"):
+            return True
+    except Exception:
+        pass
+    try:
+        xbmcaddon.Addon("plugin.video.s4me")
+        return True
+    except Exception:
+        return False
+
+
+def voci_stream4me():
+    voci = [
+        ("NOVITÀ", "plugin://plugin.video.s4me/?channel=news&action=mainlist"),
+        # Apre direttamente la Ricerca Globale originale di Stream4Me.
+        ("RICERCA GLOBALE", "plugin://plugin.video.s4me/?channel=globalsearch&action=Search&mode=all"),
+        # Apre la lista Preferiti gestita da Stream4Me.
+        ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
+    ]
+    icone_stream4me = {
+        "NOVITÀ": "novità.PNG",
+        "RICERCA GLOBALE": "ricercaglobale.PNG",
+        "PREFERITI": "preferiti.PNG",
+    }
+    for etichetta, url in voci:
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
+        immagine = icona(icone_stream4me.get(etichetta))
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+        xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
+
+
+def menu():
+    imposta_sfondo()
+    separatore("LIVE")
+    voci_sezione(VOCI_FISSE)
+    separatore("ON DEMAND")
+    voci_sezione(VOCI_ON_DEMAND)
+    if stream4me_installato():
+        separatore("STREAM4ME")
+        voci_stream4me()
+    separatore("TOOLS")
+    for etichetta, azione in TOOLS_VOCI:
+        item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
+        immagine = icona(ICONE_TOOLS.get(azione))
+        item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action=azione), item, False)  # azione, non cartella
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+# --- TOOLS -----------------------------------------------------------------
+
+def risultato(titolo, testo):
+    FERMATI.set()
+    xbmcgui.Dialog().ok(titolo, testo)
+
+
+def mostra_ip():
+    import urllib.request
+    locale = xbmc.getInfoLabel("Network.IPAddress") or "non disponibile"
+    righe = []
+    try:
+        req = urllib.request.Request("https://ipinfo.io/json", headers=USER_AGENT)
+        dati = json.loads(urllib.request.urlopen(req, timeout=10).read().decode("utf-8"))
+        righe.append("IP pubblico: {}".format(dati.get("ip", "?")))
+        posto = ", ".join(x for x in (dati.get("city"), dati.get("region"), dati.get("country")) if x)
+        if posto:
+            righe.append("Posizione: {}".format(posto))
+        if dati.get("org"):
+            righe.append("Provider: {}".format(dati["org"]))
+    except Exception:
+        xbmc.log("[nanziowtv] ip:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        righe.append("IP pubblico: non disponibile (controlla la connessione)")
+    righe.append("IP locale: {}".format(locale))
+    risultato("MOSTRA IP", "\n".join(righe))
+
+
+def mostra_dns():
+    dns1 = xbmc.getInfoLabel("Network.DNS1Address")
+    dns2 = xbmc.getInfoLabel("Network.DNS2Address")
+    gateway = xbmc.getInfoLabel("Network.GatewayAddress")
+    if not dns1 and not dns2:
+        righe = ["DNS non disponibile su questo dispositivo.",
+                 "Alcuni dispositivi (per esempio Android) non lo comunicano a Kodi."]
+    else:
+        righe = ["DNS primario: {}".format(dns1 or "-"),
+                 "DNS secondario: {}".format(dns2 or "-")]
+    if gateway:
+        righe.append("Router (gateway): {}".format(gateway))
+    risultato("MOSTRA DNS", "\n".join(righe))
+
+
+def stato_wireguard():
+    # la pagina di controllo di Cloudflare dice se il traffico passa da WARP
+    import urllib.request
+    try:
+        req = urllib.request.Request("https://www.cloudflare.com/cdn-cgi/trace", headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=8).read().decode("utf-8")
+        dati = dict(r.split("=", 1) for r in testo.splitlines() if "=" in r)
+    except Exception:
+        xbmc.log("[nanziowtv] wireguard:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        risultato("STATO WIREGUARD", "Non riesco a controllare.\nVerifica la connessione a internet.")
+        return
+    acceso = dati.get("warp", "off") in ("on", "plus")
+    righe = ["WireGuard / WARP: {}".format("ACCESO" if acceso else "SPENTO"),
+             "IP pubblico: {}".format(dati.get("ip", "?")),
+             "Paese: {}".format(dati.get("loc", "?"))]
+    if not acceso:
+        righe.append("Attiva WireGuard prima di vedere DAZN.")
+    risultato("STATO WIREGUARD", "\n".join(righe))
+
+
+def info_diagnosi():
+    def si_no(condizione):
+        return "si" if xbmc.getCondVisibility(condizione) else "NO"
+    t0 = time.time()
+    try:
+        import urllib.request
+        urllib.request.urlopen(urllib.request.Request(URL_AVVISO, headers=USER_AGENT), timeout=6).read(1)
+        github = "raggiungibile ({} ms)".format(int((time.time() - t0) * 1000))
+    except Exception:
+        github = "NON raggiungibile"
+    righe = [
+        "NANZIOW TV: {}".format(ADDON.getAddonInfo("version")),
+        "Kodi: {}".format(xbmc.getInfoLabel("System.BuildVersion") or "?"),
+        "Utente: {}".format(leggi_json(FILE_ACCESSO).get("utente") or "-"),
+        "MandraKodi installato: {}".format(si_no("System.HasAddon(plugin.video.mandrakodi)")),
+        "NANZIOW Manager installato: {}".format(si_no("System.HasAddon(service.nanziow.manager)")),
+        "GitHub: {}".format(github),
+        "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
+    ]
+    FERMATI.set()
+    # finestra scorrevole: la finestra OK taglia le righe oltre la quarta
+    xbmcgui.Dialog().textviewer("INFO / DIAGNOSI", "\n".join(righe))
+
+
+def cerca_aggiornamenti():
+    xbmc.executebuiltin("UpdateAddonRepos")
+    avviso("Controllo aggiornamenti avviato. Se c'e' una versione nuova Kodi la installa da solo. "
+           "Versione attuale: {}".format(ADDON.getAddonInfo("version")), durata=7000)
+
+
+def rivedi_avvisi():
+    # dimentica gli avvisi gia' visti e riscarica avviso.txt
+    for nome in (FILE_VISTI, FILE_AVVISI):
+        try:
+            os.remove(file_profilo(nome))
+        except OSError:
+            pass
+    utente = leggi_json(FILE_ACCESSO).get("utente", "")
+    if not avvisi_validi(scarica_avviso(), utente, time.time()):
+        avviso("Nessun avviso attivo in questo momento.")
+        return
+    mostra_avvisi()
+
+
+def aggiorna_canali():
+    # butta via la memoria dei percorsi e rifa' subito la ricerca in MandraKodi
+    voci = VOCI_FISSE + VOCI_ON_DEMAND
+    vecchi = leggi_json(FILE_PERCORSI)
+    nuovi = dict(vecchi)
+    try:
+        os.remove(file_profilo(FILE_ELENCHI))
+    except OSError:
+        pass
+    _MEMO.clear()
+    barra = xbmcgui.DialogProgress()
+    barra.create("AGGIORNA CANALI", "Controllo MandraKodi...")
+    mancanti = []
+    for n, (etichetta, cerca, dentro) in enumerate(voci):
+        barra.update(int(n * 100 / len(voci)), "Controllo {}...".format(etichetta))
+        if barra.iscanceled():
+            break
+        chiave = "{}|{}".format(cerca, dentro)
+        trovata = cerca_voce(cerca, dentro)
+        if not trovata:
+            mancanti.append(etichetta)  # si tiene il percorso vecchio, se c'era
+            continue
+        nuovi[chiave] = {"path": trovata, "t": time.time()}
+    scrivi_json(FILE_PERCORSI, nuovi)
+    barra.close()
+    if mancanti:
+        avviso("FONTE NON RAGGIUNGIBILE", True)
+    else:
+        avviso("Canali aggiornati")
+
+
+def update_code():
+    # Aggiorna i due moduli dell'add-on MandraKodi, non quelli di Nanziow TV.
+    addon_id_mandrakodi = "plugin.video.mandrakodi"
+    try:
+        percorso_addon = xbmcvfs.translatePath(
+            xbmcaddon.Addon(id=addon_id_mandrakodi).getAddonInfo("path"))
+    except Exception:
+        risultato("UPDATE CODE", "MandraKodi non risulta installato.")
+        return
+
+    import urllib.request
+    import tempfile
+
+    files = ("launcher.py", "myResolver.py")
+    esiti = []
+    for nome in files:
+        percorso = os.path.join(percorso_addon, nome)
+        if not os.path.isfile(percorso):
+            esiti.append("{}: file locale non trovato.".format(nome))
+            continue
+        try:
+            with open(percorso, "r", encoding="utf-8") as f:
+                contenuto_locale = f.read()
+            versione_locale = re.search(
+                r"""(?m)^versione=['"]([^'"]+)['"]""",
+                contenuto_locale)
+            if not versione_locale:
+                esiti.append("{}: versione locale non leggibile; file lasciato invariato.".format(nome))
+                continue
+
+            url = "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/{}".format(nome)
+            richiesta = urllib.request.Request(url, headers=USER_AGENT)
+            with urllib.request.urlopen(richiesta, timeout=30) as risposta:
+                contenuto_remoto = risposta.read().decode("utf-8")
+            versione_remota = re.search(
+                r"""(?m)^versione=['"]([^'"]+)['"]""",
+                contenuto_remoto)
+            if not versione_remota:
+                esiti.append("{}: versione remota non leggibile; file lasciato invariato.".format(nome))
+                continue
+            if versione_locale.group(1) == versione_remota.group(1):
+                esiti.append("{}: gia' aggiornato ({})".format(nome, versione_locale.group(1)))
+                continue
+
+            # Scrittura atomica: in caso di errore il file originale resta intatto.
+            fd, temporaneo = tempfile.mkstemp(prefix=nome + ".", suffix=".tmp", dir=percorso_addon)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(contenuto_remoto.replace("\r\n", "\n").replace("\r", "\n"))
+                os.replace(temporaneo, percorso)
+            except Exception:
+                try:
+                    os.remove(temporaneo)
+                except OSError:
+                    pass
+                raise
+            esiti.append("{}: aggiornato {} → {}".format(
+                nome, versione_locale.group(1), versione_remota.group(1)))
+        except Exception as errore:
+            xbmc.log("[nanziowtv] UPDATE CODE {}: {}".format(nome, traceback.format_exc()), xbmc.LOGERROR)
+            esiti.append("{}: errore durante il controllo/aggiornamento ({}).".format(nome, errore))
+    risultato("UPDATE CODE", "\\n".join(esiti))
+
+
+def pulisci_cache():
+    if not xbmcgui.Dialog().yesno(
+            "PULISCI CACHE",
+            "Cancello le miniature salvate e i vecchi pacchetti scaricati.\n"
+            "Le immagini si riscaricano da sole. Continuare?"):
+        return
+    file_tolti = 0
+    byte_tolti = 0
+    for cartella in ("special://thumbnails/", "special://home/addons/packages/"):
+        radice = xbmcvfs.translatePath(cartella)
+        for base, _dirs, files in os.walk(radice):
+            for nome in files:
+                percorso = os.path.join(base, nome)
+                try:
+                    dimensione = os.path.getsize(percorso)
+                    os.remove(percorso)
+                    file_tolti += 1
+                    byte_tolti += dimensione
+                except Exception:
+                    pass
+    # svuota anche la cache dei percorsi di MandraKodi: verranno cercati di nuovo
+    for nome in (FILE_PERCORSI, FILE_ELENCHI, FILE_AVVISI):
+        try:
+            os.remove(file_profilo(nome))
+        except OSError:
+            pass
+    risultato("PULISCI CACHE", "Fatto.\nFile eliminati: {}\nSpazio liberato: {:.1f} MB\n"
+              "Se le immagini non tornano, riavvia Kodi.".format(file_tolti, byte_tolti / 1048576.0))
+
+
+def speedtest():
+    import urllib.request
+    FERMATI.set()
+    cf = {"User-Agent": "Mozilla/5.0", "Referer": "https://speed.cloudflare.com/",
+          "Origin": "https://speed.cloudflare.com"}
+    barra = xbmcgui.DialogProgress()
+    barra.create("SPEED TEST", "Misuro la latenza...")
+    ping = download = upload = None
+    errori = []
+
+    # latenza: tempo per ricevere i primi byte di una richiesta minuscola
+    try:
+        tempi = []
+        for _ in range(3):
+            t0 = time.time()
+            urllib.request.urlopen(urllib.request.Request(
+                "https://speed.cloudflare.com/__down?bytes=1", headers=cf), timeout=10).read()
+            tempi.append((time.time() - t0) * 1000)
+        ping = min(tempi)
+    except Exception as e:
+        errori.append("ping: {}".format(e))
+
+    # download: legge per al massimo 8 secondi
+    barra.update(25, "Misuro il download...")
+    try:
+        t0 = time.time()
+        letti = 0
+        risposta = urllib.request.urlopen(urllib.request.Request(
+            "https://speed.cloudflare.com/__down?bytes=25000000", headers=cf), timeout=15)
+        while time.time() - t0 < 8 and not barra.iscanceled():
+            blocco = risposta.read(65536)
+            if not blocco:
+                break
+            letti += len(blocco)
+        risposta.close()
+        if letti > 0:
+            download = letti * 8 / max(time.time() - t0, 0.001) / 1e6
+    except Exception as e:
+        errori.append("download: {}".format(e))
+
+    # upload: invia 8 MB
+    if not barra.iscanceled():
+        barra.update(65, "Misuro l'upload...")
+        try:
+            dati = b"0" * 8000000
+            t0 = time.time()
+            urllib.request.urlopen(urllib.request.Request(
+                "https://speed.cloudflare.com/__up", data=dati, headers=cf, method="POST"), timeout=30).read()
+            upload = len(dati) * 8 / max(time.time() - t0, 0.001) / 1e6
+        except Exception as e:
+            errori.append("upload: {}".format(e))
+
+    barra.close()
+    for e in errori:
+        xbmc.log("[nanziowtv] speedtest " + e, xbmc.LOGERROR)
+    righe = [
+        "Latenza: {:.0f} ms".format(ping) if ping is not None else "Latenza: non disponibile",
+        "Download: {:.1f} Mbps".format(download) if download is not None else "Download: non disponibile",
+        "Upload: {:.1f} Mbps".format(upload) if upload is not None else "Upload: non disponibile",
+    ]
+    if errori and (download is None or upload is None):
+        righe.append("Dettaglio: " + errori[-1][:70])
+    risultato("SPEED TEST", "\n".join(righe))
+
+
+# --- ACCESSO CON USERNAME E PASSWORD ---------------------------------------
+# L'elenco degli utenti autorizzati e' nel file utenti.txt del repository GitHub.
+# Per togliere l'accesso a una persona basta cancellare la sua riga da quel file.
+URL_UTENTI = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/utenti.txt"
+FILE_ACCESSO = "accesso.json"
+SALE = "NZW-8f3a1c7e"
+MINUTI_CONTROLLO = 10      # ogni quanto riverifica online che l'utente sia ancora abilitato
+ORE_SENZA_RETE = 24        # per quanto tempo funziona se internet o GitHub non rispondono
+
+
+def calcola_hash(utente, password):
+    import hashlib
+    testo = "{}:{}:{}".format(SALE, utente.strip().lower(), password)
+    return hashlib.sha256(testo.encode("utf-8")).hexdigest()
+
+
+def scarica_utenti():
+    # restituisce {utente: hash}, oppure None se non riesce a scaricare l'elenco
+    import urllib.request
+    try:
+        req = urllib.request.Request("{}?t={}".format(URL_UTENTI, int(time.time())), headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
+    except Exception:
+        xbmc.log("[nanziowtv] utenti:\n" + traceback.format_exc(), xbmc.LOGERROR)
+        return None
+    utenti = {}
+    for riga in testo.splitlines():
+        riga = riga.strip()
+        if not riga or riga.startswith("#") or ":" not in riga:
+            continue
+        nome, codice = riga.split(":", 1)
+        utenti[nome.strip().lower()] = codice.strip().lower()
+    return utenti
+
+
+def login():
+    for _ in range(3):
+        utente = xbmcgui.Dialog().input("Username", type=xbmcgui.INPUT_ALPHANUM).strip().lower()
+        if not utente:
+            return False
+        password = xbmcgui.Dialog().input("Password", type=xbmcgui.INPUT_ALPHANUM,
+                                          option=xbmcgui.ALPHANUM_HIDE_INPUT)
+        if not password:
+            return False
+        utenti = scarica_utenti()
+        if utenti is None:
+            messaggio("Impossibile controllare l'accesso. Verifica la connessione a internet e riprova.")
+            return False
+        codice = calcola_hash(utente, password)
+        if utenti.get(utente) == codice:
+            scrivi_json(FILE_ACCESSO, {"utente": utente, "codice": codice, "ultimo_ok": time.time()})
+            return True
+        messaggio("Username o password non corretti.")
+    return False
+
+
+def accesso_ok():
+    stato = leggi_json(FILE_ACCESSO)
+    if not stato.get("utente") or not stato.get("codice"):
+        return login()
+    adesso = time.time()
+    ultimo = float(stato.get("ultimo_ok", 0))
+    if adesso - ultimo < MINUTI_CONTROLLO * 60:
+        return True
+    utenti = scarica_utenti()
+    if utenti is None:
+        if adesso - ultimo < ORE_SENZA_RETE * 3600:
+            return True
+        messaggio("Impossibile controllare l'accesso. Collegati a internet e riprova.")
+        return False
+    if utenti.get(stato["utente"]) == stato["codice"]:
+        stato["ultimo_ok"] = adesso
+        scrivi_json(FILE_ACCESSO, stato)
+        return True
+    scrivi_json(FILE_ACCESSO, {})
+    messaggio("Accesso non piu' valido. Contatta chi ti ha dato l'addon.")
+    return False
+
+
+# --- AVVISI DA REMOTO ------------------------------------------------------
+# Il file avviso.txt del repository GitHub contiene i messaggi da mostrare.
+# Una riga = un messaggio:  id | utenti | da | a | livello | modo | testo
+URL_AVVISO = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/avviso.txt"
+FILE_AVVISI = "avvisi.json"          # ultimo avviso.txt scaricato
+FILE_VISTI = "avvisi_visti.json"     # messaggi gia' mostrati ("una_volta")
+MINUTI_AVVISO = 5                    # ogni quanto riscarica avviso.txt
+MAX_AVVISI = 3                       # quanti messaggi al massimo per apertura
+
+
+def leggi_data(valore, fine=False):
+    # "AAAA-MM-GG" oppure "AAAA-MM-GG HH:MM"; vuoto = nessun limite. Non valida -> ValueError
+    valore = valore.strip()
+    if not valore:
+        return None
+    for formato, solo_data in (("%Y-%m-%d %H:%M", False), ("%Y-%m-%d", True)):
+        try:
+            t = time.mktime(time.strptime(valore, formato))
+        except ValueError:
+            continue
+        return t + 86399 if (solo_data and fine) else t
+    raise ValueError(valore)
+
+
+def avvisi_validi(testo, utente, adesso):
+    # restituisce i messaggi del file che valgono adesso per questo utente
+    risultato_avvisi = []
+    for riga in (testo or "").splitlines():
+        riga = riga.strip()
+        if not riga or riga.startswith("#"):
+            continue
+        campi = [c.strip() for c in riga.split("|", 6)]
+        if len(campi) < 7 or not campi[0] or not campi[6]:
+            continue
+        ident, utenti, da, a, livello, modo, messaggio_testo = campi
+        try:
+            inizio = leggi_data(da)
+            fine = leggi_data(a, fine=True)
+        except ValueError:
+            continue  # data scritta male: meglio non mostrare niente
+        if inizio is not None and adesso < inizio:
+            continue
+        if fine is not None and adesso > fine:
+            continue
+        elenco_utenti = {u.strip().lower() for u in utenti.split(",") if u.strip()}
+        if elenco_utenti and "*" not in elenco_utenti and utente.lower() not in elenco_utenti:
+            continue
+        risultato_avvisi.append({
+            "id": ident,
+            "urgente": livello.lower() == "urgente",
+            "sempre": modo.lower() == "sempre",
+            "testo": messaggio_testo.replace("\\n", "\n"),
+        })
+    return risultato_avvisi
+
+
+def scarica_avviso():
+    adesso = time.time()
+    cache = leggi_json(FILE_AVVISI)
+    if cache and adesso - cache.get("t", 0) < MINUTI_AVVISO * 60:
+        return cache.get("testo", "")
+    import urllib.request
+    try:
+        req = urllib.request.Request("{}?t={}".format(URL_AVVISO, int(adesso)), headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=4).read().decode("utf-8")
+    except Exception:
+        # niente rete: riprova tra un minuto e intanto usa l'ultimo file noto
+        scrivi_json(FILE_AVVISI, {"t": adesso - (MINUTI_AVVISO - 1) * 60, "testo": cache.get("testo", "")})
+        return cache.get("testo", "")
+    scrivi_json(FILE_AVVISI, {"t": adesso, "testo": testo})
+    return testo
+
+
+def mostra_avvisi():
+    try:
+        utente = leggi_json(FILE_ACCESSO).get("utente", "")
+        avvisi = avvisi_validi(scarica_avviso(), utente, time.time())
+        visti = set(leggi_json(FILE_VISTI).get("ids", []))
+        nuovi = set(visti)
+        mostrati = 0
+        for a in avvisi:
+            if mostrati >= MAX_AVVISI:
+                break
+            if not a["sempre"] and a["id"] in visti:
+                continue
+            if a["urgente"]:
+                messaggio(a["testo"])      # finestra: va chiusa con OK
+            else:
+                avviso(a["testo"], durata=8000)  # notifica che sparisce da sola
+            mostrati += 1
+            if not a["sempre"]:
+                nuovi.add(a["id"])
+        if nuovi != visti:
+            scrivi_json(FILE_VISTI, {"ids": sorted(nuovi)[-200:]})
+    except Exception:
+        xbmc.log("[nanziowtv] avvisi:\n" + traceback.format_exc(), xbmc.LOGERROR)
+
+
+# --- AVVIO -----------------------------------------------------------------
+
+def chiudi_dialoghi(fermati):
+    # chiude da solo i messaggi OK di MandraKodi (es. "Cerca il gruppo su Telegram")
+    while not fermati.is_set():
+        try:
+            if xbmc.getCondVisibility("Window.IsActive(okdialog)"):
+                xbmc.executebuiltin("Dialog.Close(okdialog,true)")
+        except Exception:
+            pass
+        xbmc.sleep(100)
+
+
+AZIONI_TOOLS = {
+    "speedtest": speedtest,
+    "ip": mostra_ip,
+    "dns": mostra_dns,
+    "cache": pulisci_cache,
+    "wireguard": stato_wireguard,
+    "canali": aggiorna_canali,
+    "info": info_diagnosi,
+    "aggiorna": cerca_aggiornamenti,
+    "avvisi": rivedi_avvisi,
+    "update_code": update_code,
+}
+
+
+def router(paramstring):
+    threading.Thread(target=chiudi_dialoghi, args=(FERMATI,), daemon=True).start()
+    try:
+        esegui(paramstring)
+    finally:
+        FERMATI.set()
+
+
+def esegui(paramstring):
+    params = dict(parse_qsl(paramstring))
+    action = params.get("action")
+    try:
+        if action == "nulla":
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
+            return
+        if action != "play" and not accesso_ok():
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+            return
+        if action == "play":
+            xbmcplugin.setResolvedUrl(HANDLE, True, listitem=xbmcgui.ListItem(path=params["path"]))
+        elif action == "dir":
+            mostra(params["path"])
+        elif action == "voce":
+            mostra_voce(params["nome"], params.get("dentro", ""))
+        elif action in AZIONI_TOOLS:
+            AZIONI_TOOLS[action]()
+            # chiude l'azione: Kodi resta sul menu, sulla voce usata
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
+        else:
+            menu()
+            mostra_avvisi()  # dopo il menu, cosi' non rallenta l'apertura
+    except Exception:
+        errore = traceback.format_exc()
+        xbmc.log("[nanziowtv] ERRORE:\n" + errore, xbmc.LOGERROR)
+        xbmcgui.Dialog().textviewer(TITOLO + " - errore", errore)
+        try:
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        except Exception:
+            pass
+
+
+if __name__ == "__main__":
+    router(sys.argv[2][1:])
