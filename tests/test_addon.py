@@ -105,6 +105,27 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(os.path.isfile(self.main.fanart()))
 
 
+class TestAggiornaCanali(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+        self.main.accesso_ok = lambda: True
+        self.mostrati = []
+        self.main.xbmcgui.Dialog.ok = lambda s, t, x: self.mostrati.append(x)
+        self.reg.rpc[self.main.SORGENTE] = [
+            {"filetype": "directory", "file": "p://lm", "label": "LAST MINUTE"}]
+
+    def test_voci_mancanti_non_aprono_finestre(self):
+        self.main.esegui("action=canali")
+        self.assertEqual(self.mostrati, [])  # niente finestra: solo la notifica
+        self.assertIn("LAST MINUTE|", self.main.leggi_json("percorsi.json"))
+
+    def test_percorso_cambiato_viene_salvato(self):
+        self.main.esegui("action=canali")
+        self.reg.rpc[self.main.SORGENTE][0]["file"] = "p://nuovo"
+        self.main.esegui("action=canali")
+        self.assertEqual(self.main.leggi_json("percorsi.json")["LAST MINUTE|"]["path"], "p://nuovo")
+
+
 class TestCache(unittest.TestCase):
     def test_elenco_dalla_cache_la_seconda_volta(self):
         main, reg = carica_main()

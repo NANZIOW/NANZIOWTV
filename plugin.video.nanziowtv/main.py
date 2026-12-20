@@ -63,6 +63,7 @@ ICONE_TOOLS = {
     "dns": "mostra_dns.png",
     "cache": "pulisci_cache.png",
     "wireguard": "mostra_ip.png",
+    "canali": "tools.png",
     "info": "tools.png",
     "aggiorna": "tools.png",
     "avvisi": "tools.png",
@@ -70,7 +71,7 @@ ICONE_TOOLS = {
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
-              ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
+              ("AGGIORNA CANALI", "canali"), ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
               ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
@@ -479,6 +480,37 @@ def rivedi_avvisi():
     mostra_avvisi()
 
 
+def aggiorna_canali():
+    # butta via la memoria dei percorsi e rifa' subito la ricerca in MandraKodi
+    voci = VOCI_FISSE + VOCI_ON_DEMAND
+    vecchi = leggi_json(FILE_PERCORSI)
+    nuovi = dict(vecchi)
+    try:
+        os.remove(file_profilo(FILE_ELENCHI))
+    except OSError:
+        pass
+    _MEMO.clear()
+    barra = xbmcgui.DialogProgress()
+    barra.create("AGGIORNA CANALI", "Controllo MandraKodi...")
+    mancanti = []
+    for n, (etichetta, cerca, dentro) in enumerate(voci):
+        barra.update(int(n * 100 / len(voci)), "Controllo {}...".format(etichetta))
+        if barra.iscanceled():
+            break
+        chiave = "{}|{}".format(cerca, dentro)
+        trovata = cerca_voce(cerca, dentro)
+        if not trovata:
+            mancanti.append(etichetta)  # si tiene il percorso vecchio, se c'era
+            continue
+        nuovi[chiave] = {"path": trovata, "t": time.time()}
+    scrivi_json(FILE_PERCORSI, nuovi)
+    barra.close()
+    if mancanti:
+        avviso("FONTE NON RAGGIUNGIBILE", True)
+    else:
+        avviso("Canali aggiornati")
+
+
 def pulisci_cache():
     if not xbmcgui.Dialog().yesno(
             "PULISCI CACHE",
@@ -770,6 +802,7 @@ AZIONI_TOOLS = {
     "dns": mostra_dns,
     "cache": pulisci_cache,
     "wireguard": stato_wireguard,
+    "canali": aggiorna_canali,
     "info": info_diagnosi,
     "aggiorna": cerca_aggiornamenti,
     "avvisi": rivedi_avvisi,
