@@ -70,11 +70,6 @@ ICONE_TOOLS = {
     "update_code": "tools.png",
 }
 
-# Logo MandraKodi originale, gia' usato nella schermata iniziale dell'addon.
-ICONE_TOOLS_URL = {
-    "update_code": "https://www.dropbox.com/s/ytwtdplp3osfwyy/mandrakodi.jpg?dl=1",
-}
-
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
               ("AGGIORNA CANALI", "canali"), ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
