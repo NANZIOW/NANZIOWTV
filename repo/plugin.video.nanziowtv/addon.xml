@@ -13,6 +13,12 @@
     <description lang="it_IT">NANZIOW TV THE BEST PEZ8</description>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
+    <news>Novita' recenti:
+- Icone e sfondo con il logo per tutte le voci del menu
+- Menu con pallini blu e titoli con pallini tricolore
+- Avvisi da remoto (messaggi che arrivano dal file avviso.txt)
+- Piu' veloce: cache dei percorsi e degli elenchi
+- Voce TOOLS per speed test, IP, DNS e pulizia della cache</news>
     <assets>
       <icon>resources/icon.png</icon>
       <fanart>resources/fanart.jpg</fanart>
