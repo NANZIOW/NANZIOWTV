@@ -83,6 +83,14 @@ class TestMenu(unittest.TestCase):
         voce = next(v for v in self.reg.voci if "UPDATE CODE" in v[0])
         self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["avvisi"]))
 
+    def test_ordine_dei_tools(self):
+        self.main.accesso_ok = lambda: True
+        self.main.esegui("action=tools")
+        etichette = [v[0].replace(self.main.PALLINO, "") for v in self.reg.voci]
+        self.assertEqual(etichette, [
+            "SPEED TEST", "MOSTRA IP", "MOSTRA DNS", "STATO WIREGUARD", "AGGIORNA NANZIOW TV",
+            "AGGIORNA CANALI", "UPDATE CODE", "PULISCI CACHE", "RIVEDI AVVISI", "INFO / DIAGNOSI"])
+
     def test_tools_sono_azioni_e_non_cartelle(self):
         self.main.menu_tools()
         for etichetta, _ in self.main.TOOLS_VOCI:

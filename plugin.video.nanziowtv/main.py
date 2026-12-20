@@ -72,9 +72,9 @@ ICONE_TOOLS = {
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
-              ("AGGIORNA CANALI", "canali"), ("INFO / DIAGNOSI", "info"), ("CERCA AGGIORNAMENTI", "aggiorna"),
-              ("RIVEDI AVVISI", "avvisi"), ("PULISCI CACHE", "cache"),
-              ("UPDATE CODE", "update_code")]
+              ("AGGIORNA NANZIOW TV", "aggiorna"), ("AGGIORNA CANALI", "canali"),
+              ("UPDATE CODE", "update_code"), ("PULISCI CACHE", "cache"),
+              ("RIVEDI AVVISI", "avvisi"), ("INFO / DIAGNOSI", "info")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
 # E' una notifica, non una finestra: non blocca e non va chiusa a mano.
