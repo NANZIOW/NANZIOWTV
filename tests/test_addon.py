@@ -68,7 +68,7 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(any("SPEED TEST" in e for e in etichette))
         self.assertTrue(any("UPDATE CODE" in e for e in etichette))
         voce = next(v for v in self.reg.voci if "UPDATE CODE" in v[0])
-        self.assertEqual(voce[1]["thumb"], self.main.ICONE_TOOLS_URL["update_code"])
+        self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["avvisi"]))
 
     def test_tools_sono_azioni_e_non_cartelle(self):
         self.main.menu()
