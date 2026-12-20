@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.16" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.17" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -40,6 +40,7 @@
 - Nuovi tools: STATO WIREGUARD, INFO / DIAGNOSI, CERCA AGGIORNAMENTI, RIVEDI AVVISI
 - Dopo un tool il tasto indietro resta nel menu, senza ripetizioni
 - Nuovo tool AGGIORNA CANALI: ricontrolla MandraKodi e dice cosa e' cambiato
+- Nuovo tool UPDATE CODE: aggiorna launcher.py e myResolver.py di MandraKodi
 - INFO / DIAGNOSI ora mostra tutte le righe in una finestra scorrevole</news>
     <assets>
       <icon>resources/icon.png</icon>
