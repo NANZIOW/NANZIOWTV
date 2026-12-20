@@ -28,9 +28,9 @@ FERMATI = threading.Event()
 # Il percorso puo' avere piu' livelli separati da "/", per esempio "ON DEMAND/MOVIE CLUB"
 VOCI_FISSE = [
     ("LAST MINUTE", "LAST MINUTE", ""),
+    ("LISTA EVENTI 1", "(LISTA 1 (Daddy)", "SPORT/LISTE EVENTI"),
     ("CANALI SPORT", "SKY (M3U8)", ""),
     ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
-    ("LISTA EVENTI 1", "(LISTA 1 (Daddy)", "SPORT/LISTE EVENTI"),
 ]
 
 VOCI_ON_DEMAND = [
@@ -351,7 +351,7 @@ def voci_sezione(voci):
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
-        if etichetta == "LISTA EVENTI":
+        if etichetta == "LISTA EVENTI 1":
             immagine = icona_cartella_mandrakodi(cerca, dentro) or immagine
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
