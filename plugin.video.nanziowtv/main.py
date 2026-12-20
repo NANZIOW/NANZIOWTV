@@ -567,8 +567,8 @@ def update_code():
             # Scrittura atomica: in caso di errore il file originale resta intatto.
             fd, temporaneo = tempfile.mkstemp(prefix=nome + ".", suffix=".tmp", dir=percorso_addon)
             try:
-                with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as f:
-                    f.write(contenuto_remoto.replace("\\r\\n", "\\n").replace("\\r", "\\n"))
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(contenuto_remoto.replace("\r\n", "\n").replace("\r", "\n"))
                 os.replace(temporaneo, percorso)
             except Exception:
                 try:
