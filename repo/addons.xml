@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.14" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.15" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -38,7 +38,8 @@
 - Piu' veloce: cache dei percorsi e degli elenchi
 - Voce TOOLS per speed test, IP, DNS e pulizia della cache
 - Nuovi tools: STATO WIREGUARD, INFO / DIAGNOSI, CERCA AGGIORNAMENTI, RIVEDI AVVISI
-- Dopo un tool il tasto indietro resta nel menu, senza ripetizioni</news>
+- Dopo un tool il tasto indietro resta nel menu, senza ripetizioni
+- Nuovo tool AGGIORNA CANALI: ricontrolla MandraKodi e dice cosa e' cambiato</news>
     <assets>
       <icon>resources/icon.png</icon>
       <fanart>resources/fanart.jpg</fanart>
