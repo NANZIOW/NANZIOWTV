@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.19" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.20" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -24,7 +24,7 @@
 - Nuovo tool AGGIORNA CANALI: ricontrolla MandraKodi e dice cosa e' cambiato
 - Nuovo tool UPDATE CODE: aggiorna launcher.py e myResolver.py di MandraKodi
 - UPDATE CODE usa ora la stessa icona di RIVEDI AVVISI
-- INFO / DIAGNOSI ora mostra tutte le righe in una finestra scorrevole</news>
+- INFO / DIAGNOSI ora mostra anche se Stream4Me e installato</news>
     <assets>
       <icon>resources/icon.png</icon>
       <fanart>resources/fanart.jpg</fanart>
