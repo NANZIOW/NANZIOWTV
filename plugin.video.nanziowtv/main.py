@@ -71,6 +71,7 @@ ICONE_TOOLS = {
     "avvisi": "rivedi_avvisi.png",
     "update_code": "tools.png",
     "squadra": "squadra_del_cuore.png",
+    "scegli_squadra": "on_demand.png",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
