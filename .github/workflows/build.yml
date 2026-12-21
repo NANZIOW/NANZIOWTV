@@ -27,7 +27,7 @@ jobs:
         run: python3 controlla_versione.py "$PRIMA"
       - name: Controlli prima di pubblicare (se falliscono, non si pubblica niente)
         run: |
-          python3 -m py_compile plugin.video.nanziowtv/main.py generate_repo.py controlla_versione.py
+          python3 -m py_compile plugin.video.nanziowtv/main.py plugin.video.nanziowtv/service.py generate_repo.py controlla_versione.py
           python3 -m unittest discover -s tests -v
       - name: Genera il repository e pubblica solo se cambia qualcosa
         run: |

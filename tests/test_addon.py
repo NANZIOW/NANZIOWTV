@@ -153,7 +153,35 @@ class TestPlay(unittest.TestCase):
         self.assertEqual(self.reg.controlli_player, 0)
 
 
+class TestServizio(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        carica_main()  # installa i moduli xbmc finti
+        spec = importlib.util.spec_from_file_location("servizio_nanziowtv", os.path.join(ADDON_DIR, "service.py"))
+        self.s = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.s)
+
+    def test_chiude_il_messaggio_di_mandrakodi(self):
+        self.assertTrue(self.s.e_messaggio_mandrakodi("MandraKodi", "Cerca il gruppo su Telegram"))
+
+    def test_non_chiude_i_nostri_messaggi(self):
+        self.assertFalse(self.s.e_messaggio_mandrakodi("NANZIOW TV", "Telegram: fatto"))
+        self.assertFalse(self.s.e_messaggio_mandrakodi("NANZIOW TV", "Ultimo aggiornamento"))
+
+    def test_non_chiude_altri_messaggi_di_kodi(self):
+        self.assertFalse(self.s.e_messaggio_mandrakodi("Kodi", "Impossibile riprodurre"))
+
+    def test_senza_finestra_non_fa_nulla(self):
+        self.assertFalse(self.s.controlla())  # nello stub nessuna finestra e' attiva
+
+
 class TestStruttura(unittest.TestCase):
+    def test_il_servizio_dichiarato_esiste(self):
+        radice = ET.parse(os.path.join(ADDON_DIR, "addon.xml")).getroot()
+        for ext in radice.findall("extension"):
+            if ext.get("point") == "xbmc.service":
+                self.assertTrue(os.path.exists(os.path.join(ADDON_DIR, ext.get("library"))))
+
     def test_ogni_cartella_addon_ha_addon_xml(self):
         # evita cartelle copiate o con il nome sbagliato (es. plugin.video.nanziow.tv)
         for nome in os.listdir(RADICE):
