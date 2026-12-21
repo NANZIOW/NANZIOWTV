@@ -42,11 +42,11 @@ VOCI_ON_DEMAND = [
 # Icone delle voci del menu (nome cercato -> file in resources/media)
 ICONE = {
     "LAST MINUTE": "last_minute.png",
-    "SKY (M3U8)": "canali_sport.png",
-    "ITA DADDY (Online)": "canali_misti.png",
-    "CERCA FILM-SERIE": "cerca_film_serie.png",
-    "SALA 1": "sala_1.png",
-    "VOD IPTV 1": "vod.png",
+    "SKY (M3U8)": "canali_sport_2.png",
+    "ITA DADDY (Online)": "canali_misti_2.png",
+    "CERCA FILM-SERIE": "cerca_film_serie_2.png",
+    "SALA 1": "sala_1_2.png",
+    "VOD IPTV 1": "vod_2.png",
     "(LISTA 1 (Daddy)": "lista_eventi_1.png",
 }
 
