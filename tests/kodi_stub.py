@@ -62,6 +62,9 @@ def carica_main(profilo=None):
         def textviewer(self, *a):
             reg.testi.append(a)
 
+        def input(self, *a, **k):
+            return k.get("defaultt", "")
+
     class Progresso:
         def create(self, *a): pass
         def update(self, *a): pass
@@ -79,7 +82,7 @@ def carica_main(profilo=None):
            executebuiltin=lambda x: None, sleep=lambda x: None)
     modulo("xbmcaddon", Addon=Addon)
     modulo("xbmcgui", ListItem=ListItem, Dialog=Dialog, NOTIFICATION_ERROR=1,
-           NOTIFICATION_INFO=0, DialogProgress=Progresso)
+           NOTIFICATION_INFO=0, INPUT_ALPHANUM=0, DialogProgress=Progresso)
     modulo("xbmcplugin",
            addDirectoryItem=lambda h, url, item, cartella: (reg.voci.append((item.label, item.art, url)), reg.cartelle.update({item.label: cartella})),
            endOfDirectory=lambda *a, **k: reg.fine.append(k), setContent=lambda *a: None,
