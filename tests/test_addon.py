@@ -237,6 +237,59 @@ class TestStatoWireguardInTools(unittest.TestCase):
         self.assertEqual(len(usate), len(set(usate)), "ogni tool ha la sua icona")
 
 
+class TestNomiAlternativi(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+        self.reg.rpc[self.main.SORGENTE] = [
+            {"filetype": "directory", "file": "p://nuovo", "label": "SKY HD"},
+            {"filetype": "directory", "file": "p://altro", "label": "ALTRO"}]
+
+    def test_lettura_del_file(self):
+        mappa = self.main.leggi_nomi_alternativi(
+            "# commento\n\n  Sky (M3U8) | SKY HD ; CANALI SKY \nriga senza barra\nVUOTA |  ; \n")
+        self.assertEqual(mappa, {self.main.pulisci("SKY (M3U8)"): ["SKY HD", "CANALI SKY"]})
+
+    def test_senza_voci_txt_si_usa_il_nome_del_codice(self):
+        self.assertEqual(self.main.nomi_possibili("SKY (M3U8)"), ["SKY (M3U8)"])
+        self.assertIsNone(self.main.cerca_voce("SKY (M3U8)"))   # il nome vecchio non c'e' piu'
+
+    def test_nome_nuovo_da_voci_txt_fa_ritrovare_la_cartella(self):
+        self.main.scarica_nomi = lambda: "SKY (M3U8) | SKY HD ; CANALI SKY"
+        self.assertEqual(self.main.nomi_possibili("SKY (M3U8)"), ["SKY HD", "CANALI SKY", "SKY (M3U8)"])
+        self.assertEqual(self.main.cerca_voce("SKY (M3U8)"), "p://nuovo")
+
+    def test_pulisci_cache_dimentica_anche_voci_txt(self):
+        self.main.scrivi_json(self.main.FILE_VOCI, {"t": 1, "testo": "x | y"})
+        self.main.xbmcgui.Dialog.yesno = lambda s, *a, **k: True
+        self.main.pulisci_cache()
+        self.assertEqual(self.main.leggi_json(self.main.FILE_VOCI), {})
+
+    def test_nome_del_codice_resta_come_ultimo_tentativo(self):
+        self.main.scarica_nomi = lambda: "ALTRO | NON ESISTE"
+        self.assertEqual(self.main.cerca_voce("ALTRO"), "p://altro")
+
+    def test_download_con_cache_e_senza_rete(self):
+        import urllib.request
+        chiamate = []
+
+        class Risposta:
+            def read(self):
+                return "A | B".encode()
+        originale = urllib.request.urlopen
+        urllib.request.urlopen = lambda req, timeout=0: (chiamate.append(req.full_url), Risposta())[1]
+        try:
+            self.assertEqual(self.main.scarica_nomi_vera(), "A | B")
+            self.assertEqual(self.main.scarica_nomi_vera(), "A | B")
+            self.assertEqual(len(chiamate), 1, "la seconda volta usa la cache")
+            def guasto(req, timeout=0):
+                raise OSError("niente rete")
+            urllib.request.urlopen = guasto
+            self.main.scrivi_json(self.main.FILE_VOCI, {"t": 0, "testo": "A | B"})   # cache scaduta
+            self.assertEqual(self.main.scarica_nomi_vera(), "A | B", "senza rete si usa l'ultimo noto")
+        finally:
+            urllib.request.urlopen = originale
+
+
 class TestVelocitaMenu(unittest.TestCase):
     def test_lista_eventi_1_ha_la_sua_icona(self):
         main, reg = carica_main()

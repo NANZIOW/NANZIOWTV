@@ -91,6 +91,8 @@ GIORNI_CACHE = 7
 
 # Cache breve degli elenchi mostrati: tornando indietro o riaprendo una voce l'elenco e' immediato
 FILE_ELENCHI = "elenchi.json"
+URL_VOCI = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/voci.txt"
+FILE_VOCI = "voci.json"        # ultimo voci.txt scaricato
 FILE_WARP = "warp.json"
 SECONDI_WARP = 60   # se WireGuard e' acceso, non si ricontrolla per un minuto
 SECONDI_ELENCHI = 120
@@ -191,6 +193,55 @@ def elenco(percorso):
     return elementi
 
 
+def leggi_nomi_alternativi(testo):
+    # voci.txt: "nome nel codice | nome nuovo 1 ; nome nuovo 2" (le righe con # sono commenti)
+    mappa = {}
+    for riga in (testo or "").splitlines():
+        riga = riga.strip()
+        if not riga or riga.startswith("#") or "|" not in riga:
+            continue
+        chiave, _, resto = riga.partition("|")
+        nomi = [n.strip() for n in resto.split(";") if n.strip()]
+        if pulisci(chiave) and nomi:
+            mappa[pulisci(chiave)] = nomi
+    return mappa
+
+
+def scarica_nomi():
+    # voci.txt dalla repo, con una piccola cache come gli avvisi; senza rete si usa l'ultimo noto
+    adesso = time.time()
+    cache = leggi_json(FILE_VOCI)
+    if cache and adesso - cache.get("t", 0) < MINUTI_AVVISO * 60:
+        return cache.get("testo", "")
+    import urllib.request
+    try:
+        req = urllib.request.Request("{}?t={}".format(URL_VOCI, int(adesso)), headers=USER_AGENT)
+        testo = urllib.request.urlopen(req, timeout=4).read().decode("utf-8")
+    except Exception:
+        scrivi_json(FILE_VOCI, {"t": adesso - (MINUTI_AVVISO - 1) * 60, "testo": cache.get("testo", "")})
+        return cache.get("testo", "")
+    scrivi_json(FILE_VOCI, {"t": adesso, "testo": testo})
+    return testo
+
+
+def nomi_possibili(nome):
+    # prima i nomi indicati in voci.txt (i piu' nuovi), l'ultimo tentativo e' il nome scritto nel codice
+    elenco, visti = [], set()
+    for n in leggi_nomi_alternativi(scarica_nomi()).get(pulisci(nome), []) + [nome]:
+        if pulisci(n) not in visti:
+            visti.add(pulisci(n))
+            elenco.append(n)
+    return elenco
+
+
+def trova_cartella_nomi(radice, nome, max_letture=25):
+    for n in nomi_possibili(nome):
+        trovata = trova_cartella(radice, n, max_letture)
+        if trovata:
+            return trovata
+    return None
+
+
 def trova_cartella(radice, nome, max_letture=25):
     cercato = pulisci(nome)
     coda = [radice]
@@ -214,14 +265,14 @@ def cerca_voce(nome, dentro=""):
     if dentro:
         cartella = SORGENTE
         for passo in dentro.split("/"):
-            cartella = trova_cartella(cartella, passo, 40)
+            cartella = trova_cartella_nomi(cartella, passo, 40)
             if not cartella:
                 break
         if cartella:
-            trovata = trova_cartella(cartella, nome, 40)
+            trovata = trova_cartella_nomi(cartella, nome, 40)
             if trovata:
                 return trovata
-    return trova_cartella(SORGENTE, nome, 90)
+    return trova_cartella_nomi(SORGENTE, nome, 90)
 
 
 def mostra(percorso, elementi=None):
@@ -666,7 +717,7 @@ def pulisci_cache():
                 except Exception:
                     pass
     # svuota anche la cache dei percorsi di MandraKodi: verranno cercati di nuovo
-    for nome in (FILE_PERCORSI, FILE_ELENCHI, FILE_AVVISI):
+    for nome in (FILE_PERCORSI, FILE_ELENCHI, FILE_AVVISI, FILE_VOCI):
         try:
             os.remove(file_profilo(nome))
         except OSError:

@@ -45,10 +45,23 @@ id | utenti | da | a | livello | modo | testo
 
 Il file e' pubblico: non scriverci dati personali. I messaggi arrivano entro 5-10 minuti.
 
+## Se MandraKodi cambia il nome di una cartella
+
+Le voci trovano le cartelle di MandraKodi cercando il nome. Se un nome cambia, la voce smette di funzionare.
+Il file [`voci.txt`](voci.txt) permette di correggerlo **senza pubblicare una nuova versione**: basta una riga
+
+```
+nome cercato nel codice | nome nuovo 1 ; nome nuovo 2
+```
+
+I nomi scritti li' si provano per primi; per ultimo resta il nome del codice. Maiuscole, spazi e simboli non contano.
+Il file e' pubblico (niente dati personali) e i TV lo leggono entro 5-10 minuti. Funziona per i cambi di nome, non se MandraKodi sposta o riorganizza le cartelle.
+
 ## Come si pubblica una nuova versione
 
 1. Modifica il codice in `plugin.video.nanziowtv/`.
 2. Alza `version` in `plugin.video.nanziowtv/addon.xml` (senza questo Kodi non propone l'aggiornamento).
+   Se dimentichi, la build di GitHub te lo segnala con un avviso giallo (`controlla_versione.py`): non blocca la pubblicazione, ma senza la versione nuova i TV non si aggiornano.
 3. Fai push su `main`.
 
 La build di GitHub (`.github/workflows/build.yml`) esegue i controlli, rigenera la cartella `repo/` e `repository.zip` e fa il commit "Aggiorna repo". **Non modificare a mano i file in `repo/`**: vengono sovrascritti.

@@ -1,0 +1,24 @@
+# Nomi alternativi delle cartelle di MandraKodi
+#
+# Se in MandraKodi una cartella cambia nome, NANZIOW TV non la trova piu'.
+# Qui si scrive il nome nuovo e i TV si sistemano da soli entro 5-10 minuti,
+# senza aspettare una nuova versione dell'add-on.
+#
+# Formato (una riga per voce):
+#   nome cercato nel codice | nome nuovo 1 ; nome nuovo 2
+#
+# Si provano prima i nomi scritti qui, nell'ordine; per ultimo il nome del codice.
+# Maiuscole, spazi e simboli non contano. Questo file e' pubblico: niente dati personali.
+#
+# Nomi usati oggi nel codice:
+#   LAST MINUTE | ...
+#   SKY (M3U8) | ...
+#   ITA DADDY (Online) | ...
+#   (LISTA 1 (Daddy) | ...
+#   CERCA FILM-SERIE | ...
+#   SALA 1 | ...
+#   VOD IPTV 1 | ...
+#   Anche i nomi delle cartelle intermedie: LIVE, SPORT, LISTE EVENTI, ON DEMAND, MOVIE CLUB
+#
+# Esempio (tolto il # per attivarlo):
+#   SKY (M3U8) | SKY HD ; CANALI SKY

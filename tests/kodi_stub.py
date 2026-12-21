@@ -89,4 +89,7 @@ def carica_main(profilo=None):
     spec = importlib.util.spec_from_file_location("main_nanziowtv", os.path.join(ADDON_DIR, "main.py"))
     main = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(main)
+    # i test non usano la rete: voci.txt scaricato = vuoto (quello vero resta in scarica_nomi_vera)
+    main.scarica_nomi_vera = main.scarica_nomi
+    main.scarica_nomi = lambda: ""
     return main, reg
