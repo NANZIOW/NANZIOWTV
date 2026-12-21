@@ -331,7 +331,7 @@ def mostra_squadra_cuore():
         avviso("Seleziona prima la tua squadra del cuore.")
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
-    cartella = cerca_voce("All Soccer Events Italy", "SPORT/LISTE EVENTI")
+    cartella = cerca_voce("All Soccer Events Italy", "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)")
     if not cartella:
         avviso("'All Soccer Events Italy' non trovata in LISTA EVENTI 1", True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
