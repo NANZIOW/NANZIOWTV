@@ -65,6 +65,7 @@ class TestMenu(unittest.TestCase):
         self.main.menu()
         etichette = [v[0] for v in self.reg.voci]
         self.assertTrue(any("LAST MINUTE" in e for e in etichette))
+        self.assertTrue(any("SQUADRA DEL CUORE" in e for e in etichette))
         # i tools non sono nel menu principale: c'e' solo la voce TOOLS, che si apre
         self.assertFalse(any("SPEED TEST" in e for e in etichette))
         voce = next(v for v in self.reg.voci if "TOOLS" in v[0])
@@ -91,7 +92,7 @@ class TestMenu(unittest.TestCase):
         etichette = [v[0].replace(self.main.PALLINO, "") for v in self.reg.voci]
         self.assertEqual(etichette, [
             "SPEED TEST", "MOSTRA IP", "MOSTRA DNS", "STATO WIREGUARD", "AGGIORNA NANZIOW TV",
-            "AGGIORNA CANALI", "UPDATE CODE", "PULISCI CACHE", "RIVEDI AVVISI", "INFO / DIAGNOSI"])
+            "AGGIORNA CANALI", "UPDATE CODE", "PULISCI CACHE", "RIVEDI AVVISI", "SCEGLI SQUADRA DEL CUORE", "INFO / DIAGNOSI"])
 
     def test_tools_sono_azioni_e_non_cartelle(self):
         self.main.menu_tools()
@@ -363,3 +364,32 @@ class TestPacchetto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSquadraDelCuore(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def test_squadra_in_menu_subito_dopo_canali_ita_misti(self):
+        self.main.menu()
+        etichette = [v[0] for v in self.reg.voci]
+        misti = next(i for i, e in enumerate(etichette) if "CANALI ITA MISTI" in e)
+        cuore = next(i for i, e in enumerate(etichette) if "SQUADRA DEL CUORE" in e)
+        self.assertEqual(cuore, misti + 1)
+
+    def test_salva_squadra_scelta(self):
+        self.main.xbmcgui.Dialog.input = lambda *a, **k: "Napoli"
+        self.assertEqual(self.main.scegli_squadra(), "NAPOLI")
+        self.assertEqual(self.main.leggi_json(self.main.FILE_SQUADRA)["nome"], "NAPOLI")
+
+    def test_filtra_solo_eventi_della_squadra(self):
+        self.main.scrivi_json(self.main.FILE_SQUADRA, {"nome": "NAPOLI"})
+        self.main.cerca_voce = lambda *a, **k: "p://italy"
+        self.main.elenco = lambda p: [
+            {"filetype": "file", "file": "p://1", "label": "Napoli - Roma"},
+            {"filetype": "file", "file": "p://2", "label": "Inter - Milan"},
+            {"filetype": "file", "file": "p://3", "label": "Juventus - Napoli"}]
+        mostrati = []
+        self.main.mostra = lambda p, elementi=None: mostrati.extend(elementi or [])
+        self.main.mostra_squadra_cuore()
+        self.assertEqual([e["label"] for e in mostrati], ["Napoli - Roma", "Juventus - Napoli"])

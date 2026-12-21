@@ -70,13 +70,14 @@ ICONE_TOOLS = {
     "aggiorna": "aggiorna_nanziow_tv.png",
     "avvisi": "rivedi_avvisi.png",
     "update_code": "tools.png",
+    "squadra": "lista_eventi_1.png",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
               ("AGGIORNA NANZIOW TV", "aggiorna"), ("AGGIORNA CANALI", "canali"),
               ("UPDATE CODE", "update_code"), ("PULISCI CACHE", "cache"),
-              ("RIVEDI AVVISI", "avvisi"), ("INFO / DIAGNOSI", "info")]
+              ("RIVEDI AVVISI", "avvisi"), ("SCEGLI SQUADRA DEL CUORE", "squadra"), ("INFO / DIAGNOSI", "info")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
 # E' una notifica, non una finestra: non blocca e non va chiusa a mano.
@@ -91,6 +92,7 @@ GIORNI_CACHE = 7
 
 # Cache breve degli elenchi mostrati: tornando indietro o riaprendo una voce l'elenco e' immediato
 FILE_ELENCHI = "elenchi.json"
+FILE_SQUADRA = "squadra.json"
 URL_VOCI = "https://raw.githubusercontent.com/NANZIOW/NANZIOWTV/main/voci.txt"
 FILE_VOCI = "voci.json"        # ultimo voci.txt scaricato
 FILE_WARP = "warp.json"
@@ -320,6 +322,52 @@ def wireguard_acceso(timeout=3):
     return controllo[0]
 
 
+def mostra_squadra_cuore():
+    """Mostra solo gli eventi di All Soccer Events Italy che citano la squadra salvata."""
+    squadra = leggi_json(FILE_SQUADRA).get("nome", "").strip()
+    if not squadra:
+        squadra = scegli_squadra()
+    if not squadra:
+        avviso("Seleziona prima la tua squadra del cuore.")
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    cartella = cerca_voce("All Soccer Events Italy", "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)")
+    if not cartella:
+        avviso("'All Soccer Events Italy' non trovata in LISTA EVENTI 1", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    elementi = elenco(cartella)
+    if elementi is None:
+        avviso("Impossibile leggere All Soccer Events Italy", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    chiave = pulisci(squadra)
+    filtrati = []
+    for elemento in elementi:
+        testo = " ".join(str(elemento.get(campo, "")) for campo in ("label", "title", "plot", "file"))
+        if chiave and chiave in pulisci(testo):
+            filtrati.append(elemento)
+    if not filtrati:
+        avviso("Nessun evento trovato per {}".format(squadra))
+    mostra(cartella, filtrati)
+
+
+def scegli_squadra():
+    """Chiede il nome del club e lo salva nel profilo Kodi dell'utente."""
+    attuale = leggi_json(FILE_SQUADRA).get("nome", "")
+    valore = xbmcgui.Dialog().input(
+        "Scegli la tua squadra del cuore",
+        defaultt=attuale,
+        type=xbmcgui.INPUT_ALPHANUM)
+    valore = (valore or "").strip()
+    if valore:
+        squadra = valore.upper()
+        scrivi_json(FILE_SQUADRA, {"nome": squadra})
+        avviso("Squadra del cuore impostata: {}".format(squadra))
+        return squadra
+    return attuale
+
+
 def mostra_voce(nome, dentro=""):
     # l'avviso compare solo se WireGuard non risulta acceso (o non si riesce a controllare)
     if nome in AVVISI_VOCE and wireguard_acceso() is not True:
@@ -436,6 +484,11 @@ def menu():
     imposta_sfondo()
     separatore("LIVE")
     voci_sezione(VOCI_FISSE)
+    # La cartella personalizzata resta subito sotto CANALI ITA MISTI.
+    item = xbmcgui.ListItem(label=etichetta_voce("SQUADRA DEL CUORE"))
+    immagine = icona(ICONE.get("(LISTA 1 (Daddy)"))
+    item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+    xbmcplugin.addDirectoryItem(HANDLE, build_url(action="squadra"), item, True)
     separatore("ON DEMAND")
     voci_sezione(VOCI_ON_DEMAND)
     if stream4me_installato():
@@ -992,6 +1045,7 @@ AZIONI_TOOLS = {
     "aggiorna": cerca_aggiornamenti,
     "avvisi": rivedi_avvisi,
     "update_code": update_code,
+    "squadra": scegli_squadra,
 }
 
 
@@ -1019,6 +1073,8 @@ def esegui(paramstring):
             mostra(params["path"])
         elif action == "voce":
             mostra_voce(params["nome"], params.get("dentro", ""))
+        elif action == "squadra":
+            mostra_squadra_cuore()
         elif action == "tools":
             menu_tools()
         elif action in AZIONI_TOOLS:
