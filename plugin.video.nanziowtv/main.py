@@ -1089,8 +1089,25 @@ def router(paramstring):
     threading.Thread(target=chiudi_dialoghi, args=(FERMATI,), daemon=True).start()
     try:
         esegui(paramstring)
+        if dict(parse_qsl(paramstring)).get("action") == "play":
+            attendi_avvio_video()
     finally:
         FERMATI.set()
+
+
+def attendi_avvio_video(secondi=12):
+    # Kodi apre il flusso di MandraKodi DOPO che l'azione "play" e' finita: la finestra
+    # "Cerca il gruppo su Telegram" compare allora. Il chiudi-messaggi resta attivo
+    # finche' il video non parte (o per al massimo qualche secondo).
+    giocatore = xbmc.Player()
+    for _ in range(int(secondi * 5)):
+        try:
+            if giocatore.isPlaying():
+                xbmc.sleep(1500)  # un ultimo giro, per le finestre che arrivano a video partito
+                return
+        except Exception:
+            pass
+        xbmc.sleep(200)
 
 
 def esegui(paramstring):

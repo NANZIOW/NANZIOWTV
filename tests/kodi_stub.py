@@ -19,6 +19,8 @@ class Registro:
         self.dialoghi_ok = []
         self.rpc = {}         # percorso -> elenco di file restituiti da "MandraKodi"
         self.letture = 0
+        self.controlli_player = 0
+        self.parte_dopo = 3   # il video "parte" al terzo controllo
 
 
 def carica_main(profilo=None):
@@ -71,6 +73,11 @@ def carica_main(profilo=None):
         def close(self): pass
         def iscanceled(self): return False
 
+    class Giocatore:
+        def isPlaying(self):
+            reg.controlli_player += 1
+            return reg.controlli_player >= reg.parte_dopo
+
     def rpc(richiesta):
         import json
         reg.letture += 1
@@ -79,7 +86,7 @@ def carica_main(profilo=None):
 
     modulo("xbmc", log=lambda *a: None, LOGERROR=0, executeJSONRPC=rpc,
            getInfoLabel=lambda x: "", getCondVisibility=lambda x: False,
-           executebuiltin=lambda x: None, sleep=lambda x: None)
+           executebuiltin=lambda x: None, sleep=lambda x: None, Player=Giocatore)
     modulo("xbmcaddon", Addon=Addon)
     modulo("xbmcgui", ListItem=ListItem, Dialog=Dialog, NOTIFICATION_ERROR=1,
            NOTIFICATION_INFO=0, INPUT_ALPHANUM=0, DialogProgress=Progresso)

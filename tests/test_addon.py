@@ -132,6 +132,27 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(os.path.isfile(self.main.fanart()))
 
 
+class TestPlay(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def test_dopo_play_il_chiudi_messaggi_resta_attivo_fino_all_avvio(self):
+        self.main.FERMATI.clear()
+        self.main.router("action=play&path=plugin%3A%2F%2Fplugin.video.mandrakodi%2F%3Fx")
+        self.assertEqual(self.reg.controlli_player, 3)   # ha aspettato che il video partisse
+        self.assertTrue(self.main.FERMATI.is_set())      # e poi si e' fermato
+
+    def test_senza_avvio_smette_comunque(self):
+        self.reg.parte_dopo = 10 ** 9                    # il video non parte mai
+        self.main.router("action=play&path=x")
+        self.assertEqual(self.reg.controlli_player, 60)  # al massimo 12 secondi
+        self.assertTrue(self.main.FERMATI.is_set())
+
+    def test_le_altre_azioni_non_aspettano(self):
+        self.main.router("action=nulla")
+        self.assertEqual(self.reg.controlli_player, 0)
+
+
 class TestStruttura(unittest.TestCase):
     def test_ogni_cartella_addon_ha_addon_xml(self):
         # evita cartelle copiate o con il nome sbagliato (es. plugin.video.nanziow.tv)
