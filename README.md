@@ -15,7 +15,7 @@ L'add-on installa anche **NANZIOW Manager** (servizio per la gestione da remoto)
 
 ## Cosa c'e' nel menu
 
-- **LIVE**: LAST MINUTE, LISTA EVENTI 1, CANALI SPORT e CANALI ITA MISTI.
+- **LIVE****: LAST MINUTE, LISTA EVENTI 1, CANALI SPORT, CANALI ITA MISTI e **SQUADRA DEL CUORE**. La prima apertura chiede il nome della squadra; vengono mostrati solo gli eventi di *All Soccer Events Italy* che la contengono. La squadra si può cambiare da **TOOLS → SCEGLI SQUADRA DEL CUORE**.
   Aprendo LAST MINUTE o CANALI SPORT compare l'avviso "ATTIVARE WIREGUARD PRIMA DI VEDERE DAZN", ma **solo se WireGuard risulta spento** (o non si riesce a controllare).
 - **ON DEMAND**: CERCA FILM-SERIE, SALA 1 e VOD.
 - Le voci aprono le cartelle giuste di MandraKodi: il percorso trovato viene ricordato per 7 giorni, gli elenchi per 2 minuti. Aprire il menu non legge niente da MandraKodi, cosi' resta veloce. Con **TOOLS → AGGIORNA CANALI** si rifa subito la ricerca.
