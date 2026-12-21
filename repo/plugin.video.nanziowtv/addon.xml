@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.32" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.33" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -8,12 +8,14 @@
   <extension point="xbmc.python.pluginsource" library="main.py">
     <provides>video</provides>
   </extension>
+  <extension point="xbmc.service" library="service.py" start="startup"/>
   <extension point="xbmc.addon.metadata">
     <summary lang="it_IT">NANZIOW THE BEST PEZ8</summary>
     <description lang="it_IT">NANZIOW TV THE BEST PEZ8</description>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- Servizio in background che chiude i messaggi di MandraKodi ("Cerca il gruppo su Telegram") anche quando compaiono a caso
 - Quando avvii un evento, il messaggio di MandraKodi "Cerca il gruppo su Telegram" non compare piu'
 - Icone e sfondo con il logo per tutte le voci del menu
 - LISTA EVENTI 1 posizionata subito sotto LAST MINUTE; mantiene il logo originale di MandraKodi e lo sfondo NANZIOW TV
