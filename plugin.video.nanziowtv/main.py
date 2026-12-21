@@ -70,7 +70,7 @@ ICONE_TOOLS = {
     "aggiorna": "aggiorna_nanziow_tv.png",
     "avvisi": "rivedi_avvisi.png",
     "update_code": "tools.png",
-    "squadra": "lista_eventi_1.png",
+    "squadra": "squadra_del_cuore.png",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
@@ -486,7 +486,7 @@ def menu():
     voci_sezione(VOCI_FISSE)
     # La cartella personalizzata resta subito sotto CANALI ITA MISTI.
     item = xbmcgui.ListItem(label=etichetta_voce("SQUADRA DEL CUORE"))
-    immagine = icona(ICONE.get("(LISTA 1 (Daddy)"))
+    immagine = icona("squadra_del_cuore.png")
     item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
     xbmcplugin.addDirectoryItem(HANDLE, build_url(action="squadra"), item, True)
     separatore("ON DEMAND")
