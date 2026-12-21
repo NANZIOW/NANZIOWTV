@@ -384,7 +384,7 @@ def mostra_squadra_cuore():
             filtrati.append(elemento)
 
     if not filtrati:
-        messaggio("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA")
+        avviso("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA", durata=8000)
     mostra(cartella, filtrati)
 
 
