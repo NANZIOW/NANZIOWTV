@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.27" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.28" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -52,7 +52,9 @@
 - Nuovo logo per LISTA EVENTI 1
 - L'avviso WireGuard compare solo se WireGuard e' spento
 - Icone senza fondo bianco agli angoli e icone dedicate per i tools
-- In TOOLS, STATO WIREGUARD mostra ACCESO (verde) o SPENTO (rosso)</news>
+- In TOOLS, STATO WIREGUARD mostra ACCESO (verde) o SPENTO (rosso)
+- Nomi alternativi delle voci da voci.txt: se MandraKodi cambia un nome, si corregge da remoto
+- La build avvisa se si dimentica di alzare la versione</news>
     <assets>
       <icon>resources/icon.png</icon>
       <fanart>resources/fanart.jpg</fanart>
