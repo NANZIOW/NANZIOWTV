@@ -431,6 +431,15 @@ class TestSquadraDelCuore(unittest.TestCase):
         self.assertEqual(self.main.scegli_squadra(), "NAPOLI")
         self.assertEqual(self.main.leggi_json(self.main.FILE_SQUADRA)["nome"], "NAPOLI")
 
+    def test_avvisa_quando_la_squadra_non_gioca(self):
+        self.main.scrivi_json(self.main.FILE_SQUADRA, {"nome": "NAPOLI"})
+        self.main.cerca_voce = lambda *a, **k: "p://italy"
+        self.main.elenco = lambda p: [
+            {"filetype": "file", "file": "p://1", "label": "Inter - Milan"}]
+        self.main.mostra = lambda p, elementi=None: None
+        self.main.mostra_squadra_cuore()
+        self.assertIn("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA", self.reg.notifiche)
+
     def test_filtra_solo_eventi_della_squadra(self):
         self.main.scrivi_json(self.main.FILE_SQUADRA, {"nome": "NAPOLI"})
         self.main.cerca_voce = lambda *a, **k: "p://italy"
