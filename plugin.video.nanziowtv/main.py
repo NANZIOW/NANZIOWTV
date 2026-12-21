@@ -323,7 +323,7 @@ def wireguard_acceso(timeout=3):
 
 
 def mostra_squadra_cuore():
-    """Mostra solo gli eventi di All Soccer Events Italy che citano la squadra salvata."""
+    """Mostra gli eventi della squadra salvata, senza bloccare Kodi se MandraKodi non risponde."""
     squadra = leggi_json(FILE_SQUADRA).get("nome", "").strip()
     if not squadra:
         squadra = scegli_squadra()
@@ -331,24 +331,59 @@ def mostra_squadra_cuore():
         avviso("Seleziona prima la tua squadra del cuore.")
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
-    cartella = cerca_voce("All Soccer Events Italy", "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)")
+
+    # Le chiamate JSON-RPC di Kodi sono sincrone: eseguiamo la ricerca in un
+    # thread separato e imponiamo un limite, così la schermata non resta in
+    # caricamento all'infinito se la sorgente non risponde.
+    risultato_ricerca = []
+    errore_ricerca = []
+
+    def carica_eventi():
+        try:
+            percorso = cerca_voce(
+                "All Soccer Events Italy",
+                "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)")
+            if not percorso:
+                risultato_ricerca.append((None, None))
+                return
+            risultato_ricerca.append((percorso, elenco(percorso)))
+        except Exception as exc:
+            errore_ricerca.append(exc)
+
+    thread = threading.Thread(target=carica_eventi, daemon=True)
+    thread.start()
+    thread.join(20)
+
+    if thread.is_alive():
+        xbmc.log("[nanziowtv] timeout ricerca Squadra del cuore", xbmc.LOGWARNING)
+        avviso("Caricamento eventi non riuscito: riprova tra poco.", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    if errore_ricerca:
+        xbmc.log("[nanziowtv] ricerca Squadra del cuore:\\n" + repr(errore_ricerca[0]), xbmc.LOGERROR)
+        avviso("Impossibile caricare gli eventi. Riprova tra poco.", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+
+    cartella, elementi = risultato_ricerca[0]
     if not cartella:
         avviso("'All Soccer Events Italy' non trovata in LISTA EVENTI 1", True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
-    elementi = elenco(cartella)
     if elementi is None:
         avviso("Impossibile leggere All Soccer Events Italy", True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
+
     chiave = pulisci(squadra)
     filtrati = []
     for elemento in elementi:
         testo = " ".join(str(elemento.get(campo, "")) for campo in ("label", "title", "plot", "file"))
         if chiave and chiave in pulisci(testo):
             filtrati.append(elemento)
+
     if not filtrati:
-        avviso("Nessun evento trovato per {}".format(squadra))
+        messaggio("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA")
     mostra(cartella, filtrati)
 
 
