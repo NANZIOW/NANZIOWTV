@@ -77,7 +77,7 @@ TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
               ("MOSTRA DNS", "dns"), ("STATO WIREGUARD", "wireguard"),
               ("AGGIORNA NANZIOW TV", "aggiorna"), ("AGGIORNA CANALI", "canali"),
               ("UPDATE CODE", "update_code"), ("PULISCI CACHE", "cache"),
-              ("RIVEDI AVVISI", "avvisi"), ("SCEGLI SQUADRA DEL CUORE", "squadra"), ("INFO / DIAGNOSI", "info")]
+              ("RIVEDI AVVISI", "avvisi"), ("SCEGLI SQUADRA DEL CUORE", "scegli_squadra"), ("INFO / DIAGNOSI", "info")]
 
 # Voci che mostrano un avviso quando si aprono (nome cercato -> testo).
 # E' una notifica, non una finestra: non blocca e non va chiusa a mano.
@@ -1080,7 +1080,7 @@ AZIONI_TOOLS = {
     "aggiorna": cerca_aggiornamenti,
     "avvisi": rivedi_avvisi,
     "update_code": update_code,
-    "squadra": scegli_squadra,
+    "scegli_squadra": scegli_squadra,
 }
 
 
