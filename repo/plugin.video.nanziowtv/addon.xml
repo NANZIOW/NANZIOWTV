@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.31" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.32" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -14,6 +14,7 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- Quando avvii un evento, il messaggio di MandraKodi "Cerca il gruppo su Telegram" non compare piu'
 - Icone e sfondo con il logo per tutte le voci del menu
 - LISTA EVENTI 1 posizionata subito sotto LAST MINUTE; mantiene il logo originale di MandraKodi e lo sfondo NANZIOW TV
 - Voce LISTA EVENTI 1 collegata a SPORT / LISTE EVENTI di MandraKodi
