@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.37" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.38" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -42,6 +42,7 @@
 - Nomi alternativi delle voci da voci.txt: se MandraKodi cambia un nome, si corregge da remoto
 - SQUADRA DEL CUORE: scelta del club e filtro degli eventi di All Soccer Events Italy
 - Notifica temporanea quando la squadra del cuore non ha partite e icona identica in TOOLS
+- Corretta la cartella LISTA 1 (Daddy): ora SQUADRA DEL CUORE raggiunge All Soccer Events Italy nel percorso corretto
 - Ricerca MandraKodi annullabile: non continua dopo il timeout e salta le voci di servizio
 - La build avvisa se si dimentica di alzare la versione
 - Icone di CANALI SPORT, CANALI ITA MISTI, CERCA FILM-SERIE, SALA 1 e VOD ricaricate (nuovo nome file)</news>
