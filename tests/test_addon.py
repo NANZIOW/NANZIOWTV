@@ -73,6 +73,7 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(self.reg.cartelle[voce[0]])
 
     def test_dentro_tools_ci_sono_tutte_le_voci(self):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": self.main.ADMIN, "codice": "x", "ultimo_ok": time.time()})
         self.main.accesso_ok = lambda: True
         self.main.controlla_warp = lambda timeout=8: None
         self.main.esegui("action=tools")
@@ -86,6 +87,7 @@ class TestMenu(unittest.TestCase):
         self.assertEqual(voce[1]["thumb"], self.main.icona(self.main.ICONE_TOOLS["update_code"]))
 
     def test_ordine_dei_tools(self):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": self.main.ADMIN, "codice": "x", "ultimo_ok": time.time()})
         self.main.accesso_ok = lambda: True
         self.main.controlla_warp = lambda timeout=8: None
         self.main.esegui("action=tools")
@@ -95,6 +97,7 @@ class TestMenu(unittest.TestCase):
             "AGGIORNA CANALI", "UPDATE CODE", "PULISCI CACHE", "RIVEDI AVVISI", "SCEGLI SQUADRA DEL CUORE", "INFO / DIAGNOSI"])
 
     def test_tools_sono_azioni_e_non_cartelle(self):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": self.main.ADMIN, "codice": "x", "ultimo_ok": time.time()})
         self.main.menu_tools()
         for etichetta, _ in self.main.TOOLS_VOCI:
             chiave = [l for l in self.reg.cartelle if etichetta in l]
@@ -130,6 +133,68 @@ class TestMenu(unittest.TestCase):
 
     def test_fanart_esiste(self):
         self.assertTrue(os.path.isfile(self.main.fanart()))
+
+
+class TestPerGliAmici(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+        def rompi(*_):
+            raise RuntimeError("guasto di prova")
+        self.main.menu = rompi   # il gestore degli errori e' dentro esegui()
+
+    def test_errore_per_un_amico_e_comprensibile_senza_dettagli_tecnici(self):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": "mario", "codice": "x", "ultimo_ok": time.time()})
+        self.main.router("")
+        self.assertEqual(self.reg.testi, [])                      # niente traceback a schermo
+        self.assertTrue(any("Qualcosa non ha funzionato" in n for n in self.reg.notifiche))
+        self.assertIn("guasto di prova", self.main.descrivi_ultimo_errore())  # ma resta in diagnosi
+
+    def test_l_amministratore_vede_il_dettaglio(self):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": self.main.ADMIN, "codice": "x", "ultimo_ok": time.time()})
+        self.main.router("")
+        self.assertEqual(len(self.reg.testi), 1)
+
+    def test_senza_errori_la_diagnosi_dice_nessuno(self):
+        self.assertEqual(self.main.descrivi_ultimo_errore(), "nessuno")
+
+    def test_mandrakodi_assente_da_un_messaggio_chiaro(self):
+        self.main.xbmc.getCondVisibility = lambda x: False
+        self.main.mostra_voce("LAST MINUTE", "")
+        self.assertTrue(any("MandraKodi non risulta installato" in n for n in self.reg.notifiche))
+
+
+class TestSoloAmministratore(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+        self.chiamato = []
+        self.main.AZIONI_TOOLS["update_code"] = lambda: self.chiamato.append(1)
+
+    def entra(self, utente):
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": utente, "codice": "x", "ultimo_ok": time.time()})
+
+    def etichette_tools(self):
+        self.main.menu_tools()
+        return " ".join(v[0] for v in self.reg.voci)
+
+    def test_l_amico_non_vede_update_code(self):
+        self.entra("mario")
+        self.assertNotIn("UPDATE CODE", self.etichette_tools())
+
+    def test_l_amministratore_lo_vede(self):
+        self.entra(self.main.ADMIN)
+        self.assertIn("UPDATE CODE", self.etichette_tools())
+
+    def test_l_amico_non_puo_lanciarlo_nemmeno_a_mano(self):
+        self.entra("mario")
+        self.main.router("action=update_code")
+        self.assertEqual(self.chiamato, [])
+        self.assertTrue(any("riservata" in n for n in self.reg.notifiche))
+
+    def test_l_amministratore_puo_lanciarlo(self):
+        self.entra(self.main.ADMIN)
+        self.main.router("action=update_code")
+        self.assertEqual(self.chiamato, [1])
 
 
 class TestPlay(unittest.TestCase):

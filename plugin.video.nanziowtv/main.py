@@ -466,7 +466,18 @@ def scegli_squadra():
     return attuale
 
 
+def mandrakodi_presente():
+    try:
+        return bool(xbmc.getCondVisibility("System.HasAddon(plugin.video.mandrakodi)"))
+    except Exception:
+        return True  # se non si riesce a controllare, si prova comunque
+
+
 def mostra_voce(nome, dentro=""):
+    if not mandrakodi_presente():
+        avviso("MandraKodi non risulta installato: installalo e riprova.", True)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
     # l'avviso compare solo se WireGuard non risulta acceso (o non si riesce a controllare)
     if nome in AVVISI_VOCE and wireguard_acceso() is not True:
         avviso(AVVISI_VOCE[nome], durata=7000)
@@ -606,9 +617,18 @@ def stato_wireguard_colorato():
     return "  [COLOR FFFF2D2D]SPENTO[/COLOR]"
 
 
+SOLO_AMMINISTRATORE = ("update_code",)   # strumenti che solo l'utente ADMIN vede e puo' usare
+
+
+def e_amministratore():
+    return leggi_json(FILE_ACCESSO).get("utente") == ADMIN
+
+
 def menu_tools():
     imposta_sfondo()
     for etichetta, azione in TOOLS_VOCI:
+        if azione in SOLO_AMMINISTRATORE and not e_amministratore():
+            continue
         if azione == "wireguard":
             etichetta += stato_wireguard_colorato()
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
@@ -700,6 +720,26 @@ def ultimo_aggiornamento_canali():
     return time.strftime("%d/%m/%Y %H:%M", time.localtime(max(orari)))
 
 
+ADMIN = "nanziow"            # l'utente che vede il dettaglio tecnico degli errori
+FILE_ERRORE = "ultimo_errore.json"
+
+
+def salva_ultimo_errore(errore):
+    try:
+        scrivi_json(FILE_ERRORE, {"t": time.time(), "errore": errore[-1500:]})
+    except Exception:
+        pass
+
+
+def descrivi_ultimo_errore():
+    dati = leggi_json(FILE_ERRORE)
+    if not dati.get("errore"):
+        return "nessuno"
+    righe = [r for r in dati["errore"].strip().splitlines() if r.strip()]
+    return "{} - {}".format(time.strftime("%d/%m %H:%M", time.localtime(dati.get("t", 0))),
+                            righe[-1][:90] if righe else "?")
+
+
 def info_diagnosi():
     def si_no(condizione):
         return "si" if xbmc.getCondVisibility(condizione) else "NO"
@@ -726,6 +766,7 @@ def info_diagnosi():
         "WireGuard / WARP: {}".format(wireguard),
         "Data e ora del dispositivo: {}".format(time.strftime("%d/%m/%Y %H:%M")),
         "Ultimo aggiornamento canali: {}".format(ultimo_aggiornamento_canali()),
+        "Ultimo errore: {}".format(descrivi_ultimo_errore()),
     ] + righe_dns()
     FERMATI.set()
     # finestra scorrevole: la finestra OK taglia le righe oltre la quarta
@@ -1193,7 +1234,10 @@ def esegui(paramstring):
         elif action == "tools":
             menu_tools()
         elif action in AZIONI_TOOLS:
-            AZIONI_TOOLS[action]()
+            if action in SOLO_AMMINISTRATORE and not e_amministratore():
+                avviso("Funzione riservata all'amministratore.", True)  # anche se l'indirizzo viene richiamato a mano
+            else:
+                AZIONI_TOOLS[action]()
             # chiude l'azione: Kodi resta sul menu, sulla voce usata
             xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
         else:
@@ -1202,7 +1246,11 @@ def esegui(paramstring):
     except Exception:
         errore = traceback.format_exc()
         xbmc.log("[nanziowtv] ERRORE:\n" + errore, xbmc.LOGERROR)
-        xbmcgui.Dialog().textviewer(TITOLO + " - errore", errore)
+        salva_ultimo_errore(errore)
+        if leggi_json(FILE_ACCESSO).get("utente") == ADMIN:
+            xbmcgui.Dialog().textviewer(TITOLO + " - errore", errore)  # dettaglio solo per l'amministratore
+        else:
+            avviso("Qualcosa non ha funzionato. Riprova tra poco; se continua, avvisa chi ti ha dato l'addon.", True)
         try:
             xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         except Exception:

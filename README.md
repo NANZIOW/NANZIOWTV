@@ -20,13 +20,29 @@ L'add-on installa anche **NANZIOW Manager** (servizio per la gestione da remoto)
 - **ON DEMAND**: CERCA FILM-SERIE, SALA 1 e VOD.
 - Le voci aprono le cartelle giuste di MandraKodi: il percorso trovato viene ricordato per 7 giorni, gli elenchi per 2 minuti. Aprire il menu non legge niente da MandraKodi, cosi' resta veloce. Con **TOOLS → AGGIORNA CANALI** si rifa subito la ricerca.
 - **TOOLS**: una voce che si apre e raccoglie, in quest'ordine:
-  SPEED TEST, MOSTRA IP, MOSTRA DNS, STATO WIREGUARD, AGGIORNA NANZIOW TV, AGGIORNA CANALI, UPDATE CODE, PULISCI CACHE, RIVEDI AVVISI, SCEGLI SQUADRA DEL CUORE e INFO / DIAGNOSI.
+  SPEED TEST, MOSTRA IP, MOSTRA DNS, STATO WIREGUARD, AGGIORNA NANZIOW TV, AGGIORNA CANALI, UPDATE CODE (solo per l'utente `nanziow`), PULISCI CACHE, RIVEDI AVVISI, SCEGLI SQUADRA DEL CUORE e INFO / DIAGNOSI.
   - *STATO WIREGUARD* dice se WireGuard/WARP e' acceso.
   - *AGGIORNA NANZIOW TV* chiede a Kodi di controllare subito se c'e' una versione nuova.
   - *INFO / DIAGNOSI* mostra versioni, utente, stato dei servizi, WireGuard, DNS e l'ultimo aggiornamento dei canali: utile quando qualcosa non va.
 - **Avvisi da remoto**: messaggi scritti nel file `avviso.txt` e mostrati sulle TV (vedi sotto).
 
 L'accesso richiede username e password. L'elenco degli utenti e' in `utenti.txt`.
+
+## Per chi lo da' agli amici
+
+**Aggiungere un amico**
+1. Apri `https://nanziow.github.io/NANZIOWTV/hash.html` (la pagina `hash.html` della repo) dal telefono.
+2. Scrivi username e password della persona e copia la riga che compare.
+3. Incollala in [`utenti.txt`](utenti.txt) su GitHub e salva. Funziona entro 10 minuti.
+4. Dai all'amico username e password, e questa guida per installare.
+
+Usa password **lunghe e diverse per ogni persona** (almeno 12 caratteri): gli hash in `utenti.txt` sono pubblici, quindi una password corta si puo' indovinare.
+
+**Togliere l'accesso**: cancella la riga della persona da `utenti.txt`. Alla prossima verifica (entro 10 minuti, o 24 ore senza internet) l'add-on si blocca.
+
+**Se un amico ha un problema**: gli fai aprire **TOOLS → INFO / DIAGNOSI** e ti manda una foto. Mostra versioni, stato di MandraKodi, GitHub, WireGuard e l'ultimo errore. Agli amici gli errori compaiono come messaggio semplice; il dettaglio tecnico lo vede solo l'utente `nanziow`.
+
+**Prima di pubblicare una versione nuova**, provala sulla tua TV: gli amici si aggiornano da soli e non c'e' un modo rapido per tornare indietro.
 
 ## Avvisi da remoto
 
