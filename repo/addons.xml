@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.38" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.39" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -33,6 +33,8 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- UPDATE CODE visibile solo all'amministratore
+- Errori piu' semplici da capire; il dettaglio tecnico e' in INFO / DIAGNOSI. Messaggio chiaro se MandraKodi non e' installato
 - LISTA EVENTI 1 e le altre voci tornano raggiungibili: la ricerca non scarta piu' le cartelle valide di MandraKodi
 - La ricerca non entra piu' nelle voci di servizio di MandraKodi (HELP ME, Telegram...): niente piu' messaggi e tastiere che escono a caso
 - Servizio in background che chiude i messaggi di MandraKodi ("Cerca il gruppo su Telegram") anche quando compaiono a caso
