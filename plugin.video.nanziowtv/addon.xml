@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.34" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.35" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -40,6 +40,7 @@
 - In TOOLS, STATO WIREGUARD mostra ACCESO (verde) o SPENTO (rosso)
 - Nomi alternativi delle voci da voci.txt: se MandraKodi cambia un nome, si corregge da remoto
 - SQUADRA DEL CUORE: scelta del club e filtro degli eventi di All Soccer Events Italy
+- Notifica temporanea quando la squadra del cuore non ha partite e icona identica in TOOLS
 - La build avvisa se si dimentica di alzare la versione
 - Icone di CANALI SPORT, CANALI ITA MISTI, CERCA FILM-SERIE, SALA 1 e VOD ricaricate (nuovo nome file)</news>
     <assets>
