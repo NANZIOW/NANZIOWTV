@@ -468,6 +468,14 @@ class TestSquadraDelCuore(unittest.TestCase):
     def setUp(self):
         self.main, self.reg = carica_main()
 
+    def test_squadra_usa_il_percorso_reale_di_lista_eventi_1(self):
+        chiamate = []
+        self.main.cerca_voce = lambda nome, dentro="", **kw: chiamate.append((nome, dentro)) or "p://italy"
+        self.main.scrivi_json(self.main.FILE_SQUADRA, {"nome": "NAPOLI"})
+        self.main.elenco = lambda p: []
+        self.main.mostra_squadra_cuore()
+        self.assertEqual(chiamate[0], ("All Soccer Events Italy", "SPORT/LISTE EVENTI/LISTA 1 (Daddy)"))
+
     def test_squadra_in_menu_subito_dopo_canali_ita_misti(self):
         self.main.menu()
         etichette = [v[0] for v in self.reg.voci]
