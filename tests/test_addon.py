@@ -283,8 +283,11 @@ class TestStatoWireguardInTools(unittest.TestCase):
 
     def test_ogni_icona_dei_tools_e_diversa_e_esiste(self):
         main, reg = carica_main()
-        usate = [main.ICONE_TOOLS[a] for _, a in main.TOOLS_VOCI if a != "update_code"]
-        self.assertEqual(len(usate), len(set(usate)), "ogni tool ha la sua icona")
+        usate = [main.ICONE_TOOLS[a] for _, a in main.TOOLS_VOCI
+                 if a not in ("update_code", "squadra", "scegli_squadra")]
+        self.assertEqual(len(usate), len(set(usate)), "le altre icone dei tools restano distinte")
+        self.assertEqual(main.ICONE_TOOLS["squadra"], main.ICONE_TOOLS["scegli_squadra"])
+        self.assertEqual(main.ICONE_TOOLS["squadra"], "squadra_del_cuore.png")
 
 
 class TestNomiAlternativi(unittest.TestCase):
