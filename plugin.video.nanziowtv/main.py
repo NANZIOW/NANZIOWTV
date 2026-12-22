@@ -71,7 +71,7 @@ ICONE_TOOLS = {
     "avvisi": "rivedi_avvisi.png",
     "update_code": "tools.png",
     "squadra": "squadra_del_cuore.png",
-    "scegli_squadra": "on_demand.png",
+    "scegli_squadra": "squadra_del_cuore.png",
 }
 
 TOOLS_VOCI = [("SPEED TEST", "speedtest"), ("MOSTRA IP", "ip"),
@@ -384,7 +384,10 @@ def mostra_squadra_cuore():
             filtrati.append(elemento)
 
     if not filtrati:
+        # Notifica temporanea: non aprire una schermata vuota quando oggi non ci sono partite.
         avviso("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA", durata=8000)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
     mostra(cartella, filtrati)
 
 
