@@ -28,7 +28,7 @@ FERMATI = threading.Event()
 # Il percorso puo' avere piu' livelli separati da "/", per esempio "ON DEMAND/MOVIE CLUB"
 VOCI_FISSE = [
     ("LAST MINUTE", "LAST MINUTE", ""),
-    ("LISTA EVENTI 1", "(LISTA 1 (Daddy)", "SPORT/LISTE EVENTI"),
+    ("LISTA EVENTI 1", "LISTA 1 (Daddy)", "SPORT/LISTE EVENTI"),
     ("CANALI SPORT", "SKY (M3U8)", ""),
     ("CANALI ITA MISTI", "ITA DADDY (Online)", "LIVE"),
 ]
@@ -47,7 +47,7 @@ ICONE = {
     "CERCA FILM-SERIE": "cerca_film_serie_2.png",
     "SALA 1": "sala_1_2.png",
     "VOD IPTV 1": "vod_2.png",
-    "(LISTA 1 (Daddy)": "lista_eventi_1.png",
+    "LISTA 1 (Daddy)": "lista_eventi_1.png",
 }
 
 # Icone dei titoli di sezione (testo del titolo -> file in resources/media)
@@ -390,7 +390,7 @@ def mostra_squadra_cuore():
         try:
             percorso = cerca_voce(
                 "All Soccer Events Italy",
-                "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)",
+                "SPORT/LISTE EVENTI/LISTA 1 (Daddy)",
                 stop_event=annulla_ricerca)
             if not percorso:
                 risultato_ricerca.append((None, None))
