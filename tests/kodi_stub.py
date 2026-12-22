@@ -84,7 +84,7 @@ def carica_main(profilo=None):
         d = json.loads(richiesta)["params"]["directory"]
         return json.dumps({"result": {"files": reg.rpc.get(d, [])}})
 
-    modulo("xbmc", log=lambda *a: None, LOGERROR=0, executeJSONRPC=rpc,
+    modulo("xbmc", log=lambda *a: None, LOGERROR=0, LOGDEBUG=0, LOGINFO=0, LOGWARNING=0, executeJSONRPC=rpc,
            getInfoLabel=lambda x: "", getCondVisibility=lambda x: False,
            executebuiltin=lambda x: None, sleep=lambda x: None, Player=Giocatore)
     modulo("xbmcaddon", Addon=Addon)

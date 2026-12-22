@@ -326,6 +326,14 @@ class TestRicercaSicuraMandraKodi(unittest.TestCase):
         self.assertTrue(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=dir&path=x"))
         self.assertFalse(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=telegram"))
         self.assertFalse(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=setup"))
+        self.assertFalse(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=inputValue"))
+
+    def test_non_scarta_cartelle_con_azioni_non_previste(self):
+        for azione in ("getFolder", "openMenu", "sections", "liste", "x"):
+            self.assertTrue(self.main._cartella_navigabile(
+                "plugin://plugin.video.mandrakodi/?action={}&id=1".format(azione)), azione)
+        self.assertTrue(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?mode=5&url=abc"))
+        self.assertTrue(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/"))
 
     def test_ricerca_annullata_non_legge_altre_cartelle(self):
         stop = self.main.threading.Event()

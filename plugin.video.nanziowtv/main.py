@@ -250,6 +250,13 @@ def trova_cartella_nomi(radice, nome, max_letture=25, stop_event=None):
     return None
 
 
+# Azioni di servizio di MandraKodi (non cartelle): la ricerca non deve mai aprirle.
+# Si blocca solo cio' che e' noto come servizio: un elenco di azioni "ammesse" scartava
+# anche cartelle valide, se MandraKodi usa un valore diverso da quelli previsti.
+AZIONI_DI_SERVIZIO = ("telegram", "setup", "setting", "impostazion", "playercore",
+                      "input", "help", "update", "install")
+
+
 def _cartella_navigabile(percorso):
     """Consente solo URL di navigazione MandraKodi, mai URL di azioni/servizi."""
     if not isinstance(percorso, str):
@@ -258,13 +265,8 @@ def _cartella_navigabile(percorso):
         return False
     query = percorso.split("?", 1)[1].split("#", 1)[0] if "?" in percorso else ""
     parametri = {k.lower(): v.lower() for k, v in parse_qsl(query, keep_blank_values=True)}
-    # Le voci di servizio usano parametri di azione: non devono mai essere
-    # aperte dalla scansione automatica. Per la navigazione ammettiamo solo
-    # le azioni esplicitamente riconosciute come cartelle.
     azione = parametri.get("action", "")
-    if azione and azione not in ("dir", "folder", "directory", "category", "browse", "showfolder", "list"):
-        return False
-    return True
+    return not any(parola in azione for parola in AZIONI_DI_SERVIZIO)
 
 
 def trova_cartella(radice, nome, max_letture=25, stop_event=None):
@@ -284,6 +286,11 @@ def trova_cartella(radice, nome, max_letture=25, stop_event=None):
         cartelle = [el for el in elementi
                     if el.get("filetype") == "directory" and el.get("file")
                     and _cartella_navigabile(el.get("file"))]
+        scartate = [el.get("label") or el.get("title") for el in elementi
+                    if el.get("filetype") == "directory" and el.get("file")
+                    and not _cartella_navigabile(el.get("file"))]
+        if scartate:
+            xbmc.log("[nanziowtv] ricerca: cartelle di servizio saltate: {}".format(scartate[:6]), xbmc.LOGDEBUG)
         for el in cartelle:
             if cercato in pulisci(el.get("label") or el.get("title")):
                 return el["file"]
