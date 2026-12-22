@@ -151,7 +151,10 @@ def scrivi_json(nome, dati):
 _MEMO = {}  # percorso -> elenco, valido solo durante questa esecuzione
 
 
-def leggi_directory(percorso):
+def leggi_directory(percorso, stop_event=None):
+    # Non iniziare nuove letture dopo la cancellazione della ricerca.
+    if stop_event is not None and stop_event.is_set():
+        return None
     # durante una ricerca la stessa cartella veniva riletta piu' volte
     if percorso in _MEMO:
         return _MEMO[percorso]
@@ -237,25 +240,48 @@ def nomi_possibili(nome):
     return elenco
 
 
-def trova_cartella_nomi(radice, nome, max_letture=25):
+def trova_cartella_nomi(radice, nome, max_letture=25, stop_event=None):
     for n in nomi_possibili(nome):
-        trovata = trova_cartella(radice, n, max_letture)
+        if stop_event is not None and stop_event.is_set():
+            return None
+        trovata = trova_cartella(radice, n, max_letture, stop_event=stop_event)
         if trovata:
             return trovata
     return None
 
 
-def trova_cartella(radice, nome, max_letture=25):
+def _cartella_navigabile(percorso):
+    """Consente solo URL di navigazione MandraKodi, mai URL di azioni/servizi."""
+    if not isinstance(percorso, str) or not percorso.startswith(SORGENTE):
+        return False
+    query = percorso.split("?", 1)[1].split("#", 1)[0] if "?" in percorso else ""
+    parametri = {k.lower(): v.lower() for k, v in parse_qsl(query, keep_blank_values=True)}
+    # Le voci di servizio usano parametri di azione: non devono mai essere
+    # aperte dalla scansione automatica. Per la navigazione ammettiamo solo
+    # le azioni esplicitamente riconosciute come cartelle.
+    azione = parametri.get("action", "")
+    if azione and azione not in ("dir", "folder", "directory", "category", "browse", "showfolder", "list"):
+        return False
+    return True
+
+
+def trova_cartella(radice, nome, max_letture=25, stop_event=None):
     cercato = pulisci(nome)
     coda = [radice]
     viste = set()
     while coda and len(viste) < max_letture:
+        if stop_event is not None and stop_event.is_set():
+            return None
         percorso = coda.pop(0)
-        if percorso in viste:
+        if percorso in viste or not _cartella_navigabile(percorso):
             continue
         viste.add(percorso)
-        cartelle = [el for el in (leggi_directory(percorso) or [])
-                    if el.get("filetype") == "directory" and el.get("file")]
+        elementi = leggi_directory(percorso, stop_event=stop_event) or []
+        if stop_event is not None and stop_event.is_set():
+            return None
+        cartelle = [el for el in elementi
+                    if el.get("filetype") == "directory" and el.get("file")
+                    and _cartella_navigabile(el.get("file"))]
         for el in cartelle:
             if cercato in pulisci(el.get("label") or el.get("title")):
                 return el["file"]
@@ -263,19 +289,25 @@ def trova_cartella(radice, nome, max_letture=25):
     return None
 
 
-def cerca_voce(nome, dentro=""):
+def cerca_voce(nome, dentro="", stop_event=None):
     # prima cerca dentro il percorso indicato, poi in tutto MandraKodi
+    if stop_event is not None and stop_event.is_set():
+        return None
     if dentro:
         cartella = SORGENTE
         for passo in dentro.split("/"):
-            cartella = trova_cartella_nomi(cartella, passo, 40)
+            if stop_event is not None and stop_event.is_set():
+                return None
+            cartella = trova_cartella_nomi(cartella, passo, 40, stop_event=stop_event)
             if not cartella:
                 break
         if cartella:
-            trovata = trova_cartella_nomi(cartella, nome, 40)
+            trovata = trova_cartella_nomi(cartella, nome, 40, stop_event=stop_event)
             if trovata:
                 return trovata
-    return trova_cartella_nomi(SORGENTE, nome, 90)
+    if stop_event is not None and stop_event.is_set():
+        return None
+    return trova_cartella_nomi(SORGENTE, nome, 90, stop_event=stop_event)
 
 
 def mostra(percorso, elementi=None):
@@ -338,12 +370,14 @@ def mostra_squadra_cuore():
     # caricamento all'infinito se la sorgente non risponde.
     risultato_ricerca = []
     errore_ricerca = []
+    annulla_ricerca = threading.Event()
 
     def carica_eventi():
         try:
             percorso = cerca_voce(
                 "All Soccer Events Italy",
-                "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)")
+                "SPORT/LISTE EVENTI/(LISTA 1 (Daddy)",
+                stop_event=annulla_ricerca)
             if not percorso:
                 risultato_ricerca.append((None, None))
                 return
@@ -356,7 +390,10 @@ def mostra_squadra_cuore():
     thread.join(20)
 
     if thread.is_alive():
-        xbmc.log("[nanziowtv] timeout ricerca Squadra del cuore", xbmc.LOGWARNING)
+        # Il timeout deve cancellare anche il lavoro in background, non solo
+        # smettere di attenderlo dalla schermata di Kodi.
+        annulla_ricerca.set()
+        xbmc.log("[nanziowtv] timeout ricerca Squadra del cuore: scansione annullata", xbmc.LOGWARNING)
         avviso("Caricamento eventi non riuscito: riprova tra poco.", True)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
         return
