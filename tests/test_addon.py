@@ -290,6 +290,24 @@ class TestStatoWireguardInTools(unittest.TestCase):
         self.assertEqual(main.ICONE_TOOLS["squadra"], "squadra_del_cuore.png")
 
 
+class TestRicercaSicuraMandraKodi(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def test_non_apre_voci_di_servizio(self):
+        self.assertTrue(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=dir&path=x"))
+        self.assertFalse(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=telegram"))
+        self.assertFalse(self.main._cartella_navigabile("plugin://plugin.video.mandrakodi/?action=setup"))
+
+    def test_ricerca_annullata_non_legge_altre_cartelle(self):
+        stop = self.main.threading.Event()
+        stop.set()
+        self.reg.rpc[self.main.SORGENTE] = [
+            {"filetype": "directory", "file": "p://cartella", "label": "Cartella"}]
+        self.assertIsNone(self.main.trova_cartella(self.main.SORGENTE, "voce", stop_event=stop))
+        self.assertEqual(self.reg.letture, 0)
+
+
 class TestNomiAlternativi(unittest.TestCase):
     def setUp(self):
         self.main, self.reg = carica_main()
