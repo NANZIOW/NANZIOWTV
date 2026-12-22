@@ -33,6 +33,7 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- LISTA EVENTI 1 e le altre voci tornano raggiungibili: la ricerca non scarta piu' le cartelle valide di MandraKodi
 - La ricerca non entra piu' nelle voci di servizio di MandraKodi (HELP ME, Telegram...): niente piu' messaggi e tastiere che escono a caso
 - Servizio in background che chiude i messaggi di MandraKodi ("Cerca il gruppo su Telegram") anche quando compaiono a caso
 - Quando avvii un evento, il messaggio di MandraKodi "Cerca il gruppo su Telegram" non compare piu'
