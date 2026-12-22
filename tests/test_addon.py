@@ -153,6 +153,34 @@ class TestPlay(unittest.TestCase):
         self.assertEqual(self.reg.controlli_player, 0)
 
 
+class TestRicercaSicura(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+
+    def test_la_ricerca_non_entra_nelle_voci_di_servizio(self):
+        letti = []
+        albero = {
+            "radice": [{"filetype": "directory", "file": "help", "label": "[COLOR red]HELP ME[/COLOR]"},
+                       {"filetype": "directory", "file": "tg", "label": "Telegram"},
+                       {"filetype": "directory", "file": "sport", "label": "SPORT"}],
+            "sport": [{"filetype": "directory", "file": "dazn", "label": "DAZN"}],
+            "help": [{"filetype": "directory", "file": "pc", "label": "playercorefactory"}],
+        }
+        def finto(percorso, stop_event=None):
+            letti.append(percorso)
+            return albero.get(percorso, [])
+        self.main.leggi_directory = finto
+        self.assertEqual(self.main.trova_cartella("radice", "DAZN", 50), "dazn")
+        for vietata in ("help", "tg", "pc"):
+            self.assertNotIn(vietata, letti)
+
+    def test_riconosce_le_voci_di_servizio(self):
+        for nome in ("HELP ME", "[B]Help Me[/B]", "Telegram", "Impostazioni", "playercorefactory"):
+            self.assertTrue(self.main.cartella_di_servizio({"label": nome}), nome)
+        for nome in ("SPORT", "LISTA EVENTI 1", "CANALI ITA"):
+            self.assertFalse(self.main.cartella_di_servizio({"label": nome}), nome)
+
+
 class TestServizio(unittest.TestCase):
     def setUp(self):
         import importlib.util

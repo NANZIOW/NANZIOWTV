@@ -287,8 +287,20 @@ def trova_cartella(radice, nome, max_letture=25, stop_event=None):
         for el in cartelle:
             if cercato in pulisci(el.get("label") or el.get("title")):
                 return el["file"]
-        coda.extend(el["file"] for el in cartelle)
+        coda.extend(el["file"] for el in cartelle if not cartella_di_servizio(el))
     return None
+
+
+# Voci di servizio di MandraKodi: aprirle (anche solo per leggerne l'elenco) fa comparire
+# i suoi messaggi e la sua tastiera ("Cerca il gruppo su Telegram", playercorefactory,
+# "Inserisci Valore"). La ricerca non ci deve mai entrare. Si aggiunge al controllo
+# sull'indirizzo (_cartella_navigabile), che da solo non basta se la voce non usa "action".
+CARTELLE_DI_SERVIZIO = ("helpme", "telegram", "impostazioni", "settings", "playercore")
+
+
+def cartella_di_servizio(el):
+    nome = pulisci(el.get("label") or el.get("title") or "")
+    return any(parola in nome for parola in CARTELLE_DI_SERVIZIO)
 
 
 def cerca_voce(nome, dentro="", stop_event=None):
