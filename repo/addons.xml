@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.36" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.37" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -33,6 +33,7 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- La ricerca non entra piu' nelle voci di servizio di MandraKodi (HELP ME, Telegram...): niente piu' messaggi e tastiere che escono a caso
 - Servizio in background che chiude i messaggi di MandraKodi ("Cerca il gruppo su Telegram") anche quando compaiono a caso
 - Quando avvii un evento, il messaggio di MandraKodi "Cerca il gruppo su Telegram" non compare piu'
 - Icone e sfondo con il logo per tutte le voci del menu
