@@ -386,7 +386,8 @@ def mostra_squadra_cuore():
     if not filtrati:
         # Notifica temporanea: non aprire una schermata vuota quando oggi non ci sono partite.
         avviso("OGGI LA TUA SQUADRA DEL CUORE NON GIOCA", durata=8000)
-        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        # Chiude correttamente la directory vuota: succeeded=False provoca un errore Kodi.
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True)
         return
     mostra(cartella, filtrati)
 
