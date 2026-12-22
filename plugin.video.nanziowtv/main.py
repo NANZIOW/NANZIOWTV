@@ -252,7 +252,9 @@ def trova_cartella_nomi(radice, nome, max_letture=25, stop_event=None):
 
 def _cartella_navigabile(percorso):
     """Consente solo URL di navigazione MandraKodi, mai URL di azioni/servizi."""
-    if not isinstance(percorso, str) or not percorso.startswith(SORGENTE):
+    if not isinstance(percorso, str):
+        return False
+    if percorso.startswith("plugin://") and not percorso.startswith(SORGENTE):
         return False
     query = percorso.split("?", 1)[1].split("#", 1)[0] if "?" in percorso else ""
     parametri = {k.lower(): v.lower() for k, v in parse_qsl(query, keep_blank_values=True)}
