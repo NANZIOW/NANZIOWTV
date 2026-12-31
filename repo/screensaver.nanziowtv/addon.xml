@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="screensaver.nanziowtv" version="1.0.0" name="NANZIOW TV Salvaschermo" provider-name="NANZIOW">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.ui.screensaver" library="screensaver.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="it_IT">Salvaschermo con il logo NANZIOW TV che si sposta piano sullo schermo nero</summary>
+    <summary lang="en_GB">NANZIOW TV logo drifting slowly over a black screen</summary>
+    <description lang="it_IT">Dopo qualche minuto senza usare Kodi compare il logo NANZIOW TV su sfondo nero, in una posizione che cambia ogni tanto. Evita di lasciare un'immagine ferma sulle TV OLED.</description>
+    <description lang="en_GB">After a few idle minutes the NANZIOW TV logo appears on black and moves now and then, avoiding burn-in on OLED TVs.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

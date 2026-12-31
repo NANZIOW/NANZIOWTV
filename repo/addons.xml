@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.41" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.43" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -33,6 +33,8 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- Con la skin NANZIOW TV si imposta da solo il salvaschermo NANZIOW TV (una volta sola, senza toccare una scelta gia' fatta)
+- Piu' leggero e veloce: icone ridotte (da 1,3 MB a 20 KB) e menu che legge meno file
 - RIPRENDI riapre l'ultima voce usata; le voci si possono mettere tra i preferiti NANZIOW TV (tasto C o menu contestuale)
 - Con la skin NANZIOW TV la Home mostra se WireGuard e' acceso o spento
 - UPDATE CODE visibile solo all'amministratore
@@ -88,9 +90,10 @@
     </assets>
   </extension>
 </addon>
-<addon id="skin.nanziowtv" version="1.4.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
+<addon id="skin.nanziowtv" version="1.5.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="screensaver.nanziowtv" version="1.0.0"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
@@ -115,5 +118,23 @@
 		<description lang="it_IT">NANZIOW TV Skin e' una variante dello skin Estuary di Kodi, con colori scuri, accenti blu e verde-bianco-rosso e il logo NANZIOW TV sulla schermata Home. Si basa sul lavoro di phil65 e Ichabod Fletchman (Team Kodi), con licenza CC BY-SA 4.0 e GPL 2.0.</description>
 		<description lang="en_GB">NANZIOW TV Skin is a variant of Kodi's Estuary skin with dark colours, blue and green-white-red accents and the NANZIOW TV logo on the Home screen. It is based on the work of phil65 and Ichabod Fletchman (Team Kodi), licensed CC BY-SA 4.0 and GPL 2.0.</description>
 	</extension>
+</addon>
+<addon id="screensaver.nanziowtv" version="1.0.0" name="NANZIOW TV Salvaschermo" provider-name="NANZIOW">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.ui.screensaver" library="screensaver.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="it_IT">Salvaschermo con il logo NANZIOW TV che si sposta piano sullo schermo nero</summary>
+    <summary lang="en_GB">NANZIOW TV logo drifting slowly over a black screen</summary>
+    <description lang="it_IT">Dopo qualche minuto senza usare Kodi compare il logo NANZIOW TV su sfondo nero, in una posizione che cambia ogni tanto. Evita di lasciare un'immagine ferma sulle TV OLED.</description>
+    <description lang="en_GB">After a few idle minutes the NANZIOW TV logo appears on black and moves now and then, avoiding burn-in on OLED TVs.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <assets>
+      <icon>resources/icon.png</icon>
+      <fanart>resources/fanart.jpg</fanart>
+    </assets>
+  </extension>
 </addon>
 </addons>
