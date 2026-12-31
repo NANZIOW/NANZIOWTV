@@ -96,3 +96,10 @@ I test usano un Kodi simulato (`tests/kodi_stub.py`), quindi girano senza Kodi.
 ## Licenza
 
 GPL-3.0-or-later. Vedi il file [LICENSE](LICENSE).
+
+## NANZIOW TV Skin (facoltativa)
+
+Skin per Kodi 21 basata su Estuary (licenza CC BY-SA 4.0 / GPL 2.0): menu in alto, sfondo NANZIOW TV e una fila con le voci dell'add-on.
+
+Installazione: Add-on → Installa da repository → NANZIOW TV Repository → Aspetto → Skin → NANZIOW TV Skin.
+Poi Impostazioni → Interfaccia → Aspetto → Skin. Per tornare indietro: scegli di nuovo Estuary.
