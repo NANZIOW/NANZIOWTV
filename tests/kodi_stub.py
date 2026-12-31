@@ -42,6 +42,9 @@ def carica_main(profilo=None):
         def __init__(self, label="", **k):
             self.label, self.art = label, {}
 
+        def addContextMenuItems(self, voci, replaceItems=False):
+            self.menu_contestuale = list(voci)
+
         def setArt(self, a):
             self.art = a
 

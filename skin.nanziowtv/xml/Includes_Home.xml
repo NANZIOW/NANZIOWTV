@@ -496,6 +496,12 @@
 						<property name="desc">Il menu completo di NANZIOW TV</property>
 					</item>
 					<item>
+						<label>RIPRENDI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
+						<icon>nanziow_riprendi.png</icon>
+						<property name="desc">Riapre l'ultima voce che hai usato</property>
+					</item>
+					<item>
 						<label>PREFERITI</label>
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
 						<icon>nanziow_preferiti.png</icon>

@@ -481,6 +481,7 @@ def mostra_voce(nome, dentro=""):
     # l'avviso compare solo se WireGuard non risulta acceso (o non si riesce a controllare)
     if nome in AVVISI_VOCE and wireguard_acceso() is not True:
         avviso(AVVISI_VOCE[nome], durata=7000)
+    ricorda_ultima(nome, dentro)
     chiave = "{}|{}".format(nome, dentro)
     percorsi = leggi_json(FILE_PERCORSI)
 
@@ -513,6 +514,59 @@ PALLINO = "[COLOR FF1E90FF]\u2022[/COLOR] "
 
 def etichetta_voce(testo):
     return PALLINO + testo
+
+
+# --- ULTIMA VOCE E PREFERITE ----------------------------------------------
+
+FILE_USO = "uso.json"   # {"ultima": {...}, "preferite": ["SALA 1", ...]}
+
+
+def voci_conosciute():
+    # (etichetta, nome cercato, cartella) di tutte le voci del menu che si possono ricordare
+    return list(VOCI_FISSE) + list(VOCI_ON_DEMAND)
+
+
+def etichetta_di(nome):
+    for etichetta, cerca, _ in voci_conosciute():
+        if cerca == nome:
+            return etichetta
+    return nome
+
+
+def ricorda_ultima(nome, dentro):
+    try:
+        uso = leggi_json(FILE_USO)
+        uso["ultima"] = {"nome": nome, "dentro": dentro, "t": time.time()}
+        scrivi_json(FILE_USO, uso)
+    except Exception:
+        pass   # ricordare l'ultima voce non deve mai impedire di aprirla
+
+
+def preferite():
+    elenco = leggi_json(FILE_USO).get("preferite", [])
+    return [n for n in elenco if any(n == c for _, c, _ in voci_conosciute())]
+
+
+def alterna_preferita(nome):
+    # aggiunge la voce ai preferiti NANZIOW TV, o la toglie se c'e' gia'
+    uso = leggi_json(FILE_USO)
+    elenco = [n for n in uso.get("preferite", []) if n != nome]
+    aggiunta = nome not in uso.get("preferite", [])
+    if aggiunta:
+        elenco.append(nome)
+    uso["preferite"] = elenco
+    scrivi_json(FILE_USO, uso)
+    avviso("{} {} i preferiti".format(etichetta_di(nome), "aggiunta ai" if aggiunta else "tolta dai"))
+    xbmc.executebuiltin("Container.Refresh")
+
+
+def riprendi():
+    ultima = leggi_json(FILE_USO).get("ultima")
+    if not ultima or not ultima.get("nome"):
+        avviso("Non hai ancora aperto nessuna voce.")
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+        return
+    mostra_voce(ultima["nome"], ultima.get("dentro", ""))
 
 
 # Pallini verde-bianco-rosso ai lati dei titoli di sezione
@@ -551,6 +605,9 @@ def voci_sezione(voci):
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
+        item.addContextMenuItems([(
+            "Togli dai preferiti NANZIOW TV" if cerca in preferite() else "Aggiungi ai preferiti NANZIOW TV",
+            "RunPlugin({})".format(build_url(action="pref", nome=cerca)))])
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
 
@@ -591,6 +648,15 @@ def voci_stream4me():
 
 def menu():
     imposta_sfondo()
+    ultima = leggi_json(FILE_USO).get("ultima")
+    if ultima and ultima.get("nome"):
+        item = xbmcgui.ListItem(label="[COLOR FF6FB1FF]\u25B6[/COLOR] RIPRENDI: {}".format(etichetta_di(ultima["nome"])))
+        item.setArt({"fanart": fanart()})
+        xbmcplugin.addDirectoryItem(HANDLE, build_url(action="riprendi"), item, True)
+    fisse = [v for v in voci_conosciute() if v[1] in preferite()]
+    if fisse:
+        separatore("PREFERITE")
+        voci_sezione(sorted(fisse, key=lambda v: preferite().index(v[1])))
     separatore("LIVE")
     voci_sezione(VOCI_FISSE)
     # La cartella personalizzata resta subito sotto CANALI ITA MISTI.
@@ -1229,6 +1295,12 @@ def esegui(paramstring):
             mostra(params["path"])
         elif action == "voce":
             mostra_voce(params["nome"], params.get("dentro", ""))
+        elif action == "riprendi":
+            riprendi()
+        elif action == "pref":
+            alterna_preferita(params.get("nome", ""))
+            if HANDLE >= 0:
+                xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
         elif action == "squadra":
             mostra_squadra_cuore()
         elif action == "tools":

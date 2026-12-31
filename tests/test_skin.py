@@ -72,7 +72,7 @@ class TestSkin(unittest.TestCase):
         self.assertIn("NanziowSalutoVar", home)
         self.assertIn("NanziowFondoVar", home)
         inc_i = leggi("xml", "Includes_Home.xml")
-        self.assertEqual(inc_i.count('name="desc"'), 9)      # descrizione di ogni tessera
+        self.assertEqual(inc_i.count('name="desc"'), 10)      # descrizione di ogni tessera
         for f in re.findall(r"nanziow_bg_\w+\.jpg", inc_i):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto

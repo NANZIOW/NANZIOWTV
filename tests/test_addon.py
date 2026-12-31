@@ -164,6 +164,44 @@ class TestPerGliAmici(unittest.TestCase):
         self.assertTrue(any("MandraKodi non risulta installato" in n for n in self.reg.notifiche))
 
 
+class TestUltimaEPreferite(unittest.TestCase):
+    def setUp(self):
+        self.main, self.reg = carica_main()
+        self.main.scrivi_json(self.main.FILE_ACCESSO, {"utente": "mario", "codice": "x", "ultimo_ok": time.time()})
+
+    def test_nessuna_ultima_voce_da_un_avviso(self):
+        self.main.riprendi()
+        self.assertTrue(any("nessuna voce" in n for n in self.reg.notifiche))
+
+    def test_ricorda_l_ultima_voce(self):
+        self.main.ricorda_ultima("SALA 1", "ON DEMAND/MOVIE CLUB")
+        ultima = self.main.leggi_json(self.main.FILE_USO)["ultima"]
+        self.assertEqual((ultima["nome"], ultima["dentro"]), ("SALA 1", "ON DEMAND/MOVIE CLUB"))
+
+    def test_riprendi_riapre_l_ultima(self):
+        aperte = []
+        self.main.mostra_voce = lambda n, d="": aperte.append((n, d))
+        self.main.ricorda_ultima("LAST MINUTE", "")
+        self.main.riprendi()
+        self.assertEqual(aperte, [("LAST MINUTE", "")])
+
+    def test_preferite_si_aggiungono_e_si_tolgono(self):
+        self.main.alterna_preferita("SALA 1")
+        self.main.alterna_preferita("VOD IPTV 1")
+        self.assertEqual(self.main.preferite(), ["SALA 1", "VOD IPTV 1"])
+        self.main.alterna_preferita("SALA 1")
+        self.assertEqual(self.main.preferite(), ["VOD IPTV 1"])
+
+    def test_preferite_sconosciute_sono_ignorate(self):
+        self.main.scrivi_json(self.main.FILE_USO, {"preferite": ["NON ESISTE", "SALA 1"]})
+        self.assertEqual(self.main.preferite(), ["SALA 1"])
+
+    def test_azione_pref_dal_menu_contestuale_non_rompe_con_handle_negativo(self):
+        self.main.HANDLE = -1
+        self.main.router("action=pref&nome=SALA+1")
+        self.assertEqual(self.main.preferite(), ["SALA 1"])
+
+
 class TestSoloAmministratore(unittest.TestCase):
     def setUp(self):
         self.main, self.reg = carica_main()
