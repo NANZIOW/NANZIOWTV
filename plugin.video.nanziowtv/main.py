@@ -600,13 +600,14 @@ def icona(nome):
 
 
 def voci_sezione(voci):
+    segnate = preferite()   # una sola lettura del file per tutta la sezione
     for etichetta, cerca, dentro in voci:
         url = build_url(action="voce", nome=cerca, dentro=dentro)
         item = xbmcgui.ListItem(label=etichetta_voce(etichetta))
         immagine = icona(ICONE.get(cerca))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         item.addContextMenuItems([(
-            "Togli dai preferiti NANZIOW TV" if cerca in preferite() else "Aggiungi ai preferiti NANZIOW TV",
+            "Togli dai preferiti NANZIOW TV" if cerca in segnate else "Aggiungi ai preferiti NANZIOW TV",
             "RunPlugin({})".format(build_url(action="pref", nome=cerca)))])
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
 
@@ -648,15 +649,17 @@ def voci_stream4me():
 
 def menu():
     imposta_sfondo()
-    ultima = leggi_json(FILE_USO).get("ultima")
+    uso = leggi_json(FILE_USO)
+    ultima = uso.get("ultima")
     if ultima and ultima.get("nome"):
         item = xbmcgui.ListItem(label="[COLOR FF6FB1FF]\u25B6[/COLOR] RIPRENDI: {}".format(etichetta_di(ultima["nome"])))
         item.setArt({"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, build_url(action="riprendi"), item, True)
-    fisse = [v for v in voci_conosciute() if v[1] in preferite()]
+    segnate = preferite()
+    fisse = [v for v in voci_conosciute() if v[1] in segnate]
     if fisse:
         separatore("PREFERITE")
-        voci_sezione(sorted(fisse, key=lambda v: preferite().index(v[1])))
+        voci_sezione(sorted(fisse, key=lambda v: segnate.index(v[1])))
     separatore("LIVE")
     voci_sezione(VOCI_FISSE)
     # La cartella personalizzata resta subito sotto CANALI ITA MISTI.
@@ -1311,7 +1314,9 @@ def esegui(paramstring):
             else:
                 AZIONI_TOOLS[action]()
             # chiude l'azione: Kodi resta sul menu, sulla voce usata
-            xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
+            # (lanciata dalla Home con RunPlugin non c'e' nessun elenco da chiudere)
+            if HANDLE >= 0:
+                xbmcplugin.endOfDirectory(HANDLE, succeeded=False, cacheToDisc=False)
         else:
             menu()
             mostra_avvisi()  # dopo il menu, cosi' non rallenta l'apertura

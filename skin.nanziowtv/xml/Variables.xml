@@ -809,4 +809,18 @@
 		<value condition="System.Time(18:00,22:59)">Buonasera</value>
 		<value>Buonanotte</value>
 	</variable>
+	<variable name="PrimaTesseraVar">
+		<value condition="Skin.HasSetting(prima_logo)">Nanziow Tv</value>
+		<value condition="Skin.HasSetting(prima_riprendi)">Riprendi</value>
+		<value condition="Skin.HasSetting(prima_preferiti)">Preferiti</value>
+		<value condition="Skin.HasSetting(prima_aggiorna)">Aggiorna</value>
+		<value condition="Skin.HasSetting(prima_tools)">Tools</value>
+		<value condition="Skin.HasSetting(prima_lastminute)">Last Minute</value>
+		<value condition="Skin.HasSetting(prima_sport)">Canali Sport</value>
+		<value condition="Skin.HasSetting(prima_misti)">Canali Ita Misti</value>
+		<value condition="Skin.HasSetting(prima_film)">Cerca Film-Serie</value>
+		<value condition="Skin.HasSetting(prima_sala)">Sala 1</value>
+		<value condition="Skin.HasSetting(prima_vod)">Vod</value>
+		<value>Ordine predefinito</value>
+	</variable>
 </includes>

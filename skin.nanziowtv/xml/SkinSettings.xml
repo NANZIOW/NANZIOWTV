@@ -30,6 +30,12 @@
 				<onup>700</onup>
 				<ondown>700</ondown>
 				<visible>Container(9000).HasFocus(1)</visible>
+				<control type="button" id="790">
+					<label>Tessera in prima posizione (Home)</label>
+					<include>DefaultSettingButton</include>
+					<onclick>Skin.SelectBool(Tessera in prima posizione, Ordine predefinito|prima_nessuna|Nanziow Tv|prima_logo|Riprendi|prima_riprendi|Preferiti|prima_preferiti|Aggiorna|prima_aggiorna|Tools|prima_tools|Last Minute|prima_lastminute|Canali Sport|prima_sport|Canali Ita Misti|prima_misti|Cerca Film-Serie|prima_film|Sala 1|prima_sala|Vod|prima_vod)</onclick>
+					<label2>$VAR[PrimaTesseraVar]</label2>
+				</control>
 				<control type="radiobutton" id="701">
 					<label>$LOCALIZE[31095]</label>
 					<include>DefaultSettingButton</include>

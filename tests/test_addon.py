@@ -311,6 +311,46 @@ class TestServizio(unittest.TestCase):
         self.assertEqual(self.s.leggi_warp("ip=1.2.3.4\nwarp=off"), "off")
         self.assertEqual(self.s.leggi_warp(""), "off")
 
+    def _rpc(self, attuale, scritture):
+        import json
+
+        def rpc(testo):
+            q = json.loads(testo)
+            if q["method"] == "Settings.GetSettingValue":
+                return json.dumps({"result": {"value": attuale}})
+            scritture.append(q["params"]["value"])
+            return "{}"
+        return rpc
+
+    def test_salvaschermo_predefinito_si_imposta_una_volta(self):
+        scritture, fatto = [], []
+        r = self.s.imposta_salvaschermo_predefinito(
+            self._rpc("screensaver.xbmc.builtin.dim", scritture), lambda c: True,
+            lambda: bool(fatto), lambda: fatto.append(1))
+        self.assertTrue(r)
+        self.assertEqual(scritture, ["screensaver.nanziowtv"])
+        r = self.s.imposta_salvaschermo_predefinito(
+            self._rpc("screensaver.xbmc.builtin.dim", scritture), lambda c: True,
+            lambda: bool(fatto), lambda: fatto.append(1))
+        self.assertFalse(r)                 # la seconda volta non fa niente
+        self.assertEqual(len(scritture), 1)
+
+    def test_salvaschermo_scelto_dall_utente_non_si_tocca(self):
+        scritture, fatto = [], []
+        r = self.s.imposta_salvaschermo_predefinito(
+            self._rpc("screensaver.altro", scritture), lambda c: True,
+            lambda: bool(fatto), lambda: fatto.append(1))
+        self.assertFalse(r)
+        self.assertEqual(scritture, [])
+        self.assertTrue(fatto)              # e non ci riprova piu'
+
+    def test_salvaschermo_senza_skin_o_non_installato_riprova_dopo(self):
+        scritture, fatto = [], []
+        r = self.s.imposta_salvaschermo_predefinito(
+            self._rpc("", scritture), lambda c: False, lambda: bool(fatto), lambda: fatto.append(1))
+        self.assertFalse(r)
+        self.assertFalse(fatto)             # non segnato: si riprova
+
     def test_controllo_warp_non_parte_senza_la_skin(self):
         self.s._stato.update(t=0.0, attivo=False)
         self.s.controlla_warp_se_serve()   # nello stub la skin non e' attiva
@@ -327,7 +367,7 @@ class TestStruttura(unittest.TestCase):
     def test_ogni_cartella_addon_ha_addon_xml(self):
         # evita cartelle copiate o con il nome sbagliato (es. plugin.video.nanziow.tv)
         for nome in os.listdir(RADICE):
-            if nome.startswith(("plugin.", "service.", "repository.")) and os.path.isdir(os.path.join(RADICE, nome)):
+            if nome.startswith(("plugin.", "service.", "repository.", "skin.", "screensaver.")) and os.path.isdir(os.path.join(RADICE, nome)):
                 self.assertTrue(os.path.isfile(os.path.join(RADICE, nome, "addon.xml")), nome)
 
 
@@ -630,3 +670,34 @@ class TestSquadraDelCuore(unittest.TestCase):
         self.main.mostra = lambda p, elementi=None: mostrati.extend(elementi or [])
         self.main.mostra_squadra_cuore()
         self.assertEqual([e["label"] for e in mostrati], ["Napoli - Roma", "Juventus - Napoli"])
+
+
+class TestSalvaschermo(unittest.TestCase):
+    DIR = os.path.join(RADICE, "screensaver.nanziowtv")
+
+    def test_addon_xml_e_file_presenti(self):
+        r = ET.parse(os.path.join(self.DIR, "addon.xml")).getroot()
+        self.assertEqual(r.get("id"), "screensaver.nanziowtv")
+        punti = [e.get("point") for e in r.findall("extension")]
+        self.assertIn("xbmc.ui.screensaver", punti)
+        for f in ("screensaver.py", "resources/icon.png", "resources/skins/default/media/logo.png",
+                  "resources/skins/default/media/nero.png", "resources/skins/default/1080i/screensaver-nanziowtv.xml"):
+            self.assertTrue(os.path.isfile(os.path.join(self.DIR, f)), f)
+
+    def test_la_finestra_ha_il_logo_con_id_100(self):
+        r = ET.parse(os.path.join(self.DIR, "resources/skins/default/1080i/screensaver-nanziowtv.xml")).getroot()
+        self.assertIn("100", [c.get("id") for c in r.iter("control")])
+
+    def test_il_logo_resta_dentro_lo_schermo(self):
+        import ast
+        sorgente = open(os.path.join(self.DIR, "screensaver.py"), encoding="utf-8").read()
+        ast.parse(sorgente)
+        ns = {"random": __import__("random")}
+        for riga in sorgente.splitlines():
+            if riga.startswith("LARGHEZZA"):
+                exec(riga, ns)
+        corpo = sorgente[sorgente.index("def posizione_casuale"):sorgente.index("class Salvaschermo")]
+        exec(corpo, ns)
+        for _ in range(200):
+            x, y = ns["posizione_casuale"]()
+            self.assertTrue(0 <= x <= 1920 - 400 and 0 <= y <= 1080 - 400)

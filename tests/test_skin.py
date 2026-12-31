@@ -72,7 +72,7 @@ class TestSkin(unittest.TestCase):
         self.assertIn("NanziowSalutoVar", home)
         self.assertIn("NanziowFondoVar", home)
         inc_i = leggi("xml", "Includes_Home.xml")
-        self.assertEqual(inc_i.count('name="desc"'), 10)      # descrizione di ogni tessera
+        self.assertEqual(len(set(re.findall(r'name="desc">([^<]+)<', inc_i))), 11)      # descrizione di ogni tessera
         for f in re.findall(r"nanziow_bg_\w+\.jpg", inc_i):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
@@ -124,3 +124,10 @@ class TestSkin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDipendenzaSalvaschermo(unittest.TestCase):
+    def test_la_skin_richiede_il_salvaschermo(self):
+        r = ET.parse(os.path.join(SKIN, "addon.xml")).getroot()
+        richiesti = [i.get("addon") for i in r.find("requires").findall("import")]
+        self.assertIn("screensaver.nanziowtv", richiesti)

@@ -71,12 +71,81 @@ def controlla_warp_se_serve():
     threading.Thread(target=aggiorna_warp, daemon=True).start()
 
 
+SALVASCHERMO = "screensaver.nanziowtv"
+SALVASCHERMO_DI_SERIE = ("", "screensaver.xbmc.builtin.dim", "screensaver.xbmc.builtin.black")
+
+
+def valore_da_jsonrpc(risposta):
+    import json
+    try:
+        return json.loads(risposta).get("result", {}).get("value", None)
+    except Exception:
+        return None
+
+
+def imposta_salvaschermo_predefinito(esegui_rpc=None, condizione=None, segnato=None, segna=None):
+    """Una sola volta: con la skin NANZIOW TV usa il salvaschermo NANZIOW TV.
+    Non tocca la scelta di chi ne aveva gia' scelto uno suo. Ritorna True se l'ha impostato."""
+    import json
+    esegui_rpc = esegui_rpc or xbmc.executeJSONRPC
+    condizione = condizione or xbmc.getCondVisibility
+    if segnato is None:
+        segnato = _salvaschermo_segnato
+    if segna is None:
+        segna = _segna_salvaschermo
+    if segnato():
+        return False
+    if not condizione("String.IsEqual(System.CurrentSkin,skin.nanziowtv) + System.AddonIsEnabled(%s)" % SALVASCHERMO):
+        return False   # skin non attiva o salvaschermo non ancora installato: si riprova piu' tardi
+    attuale = valore_da_jsonrpc(esegui_rpc(json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "Settings.GetSettingValue",
+        "params": {"setting": "screensaver.mode"}})))
+    if attuale is None:
+        return False
+    segna()   # in ogni caso non si ripete: la scelta dell'utente non viene piu' toccata
+    if attuale not in SALVASCHERMO_DI_SERIE:
+        return False
+    esegui_rpc(json.dumps({
+        "jsonrpc": "2.0", "id": 2, "method": "Settings.SetSettingValue",
+        "params": {"setting": "screensaver.mode", "value": SALVASCHERMO}}))
+    return True
+
+
+def _file_salvaschermo():
+    import os
+    import xbmcaddon
+    import xbmcvfs
+    cartella = xbmcvfs.translatePath(xbmcaddon.Addon().getAddonInfo("profile"))
+    return os.path.join(cartella, "salvaschermo_fatto")
+
+
+def _salvaschermo_segnato():
+    import os
+    try:
+        return os.path.exists(_file_salvaschermo())
+    except Exception:
+        return True   # nel dubbio non tocca niente
+
+
+def _segna_salvaschermo():
+    import os
+    try:
+        f = _file_salvaschermo()
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, "w").close()
+    except Exception:
+        pass
+
+
 def main():
     monitor = xbmc.Monitor()
     while not monitor.abortRequested():
         try:
             controlla()
             controlla_warp_se_serve()
+            if time.time() - _stato.get("salvaschermo", 0) > 30:   # ogni 30 secondi basta e avanza
+                _stato["salvaschermo"] = time.time()
+                imposta_salvaschermo_predefinito()
         except Exception:
             pass
         if monitor.waitForAbort(0.25):

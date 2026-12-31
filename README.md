@@ -103,3 +103,8 @@ Skin per Kodi 21 basata su Estuary (licenza CC BY-SA 4.0 / GPL 2.0): menu in alt
 
 Installazione: Add-on → Installa da repository → NANZIOW TV Repository → Aspetto → Skin → NANZIOW TV Skin.
 Poi Impostazioni → Interfaccia → Aspetto → Skin. Per tornare indietro: scegli di nuovo Estuary.
+
+### Salvaschermo e ordine delle tessere
+
+- **Salvaschermo NANZIOW TV:** Impostazioni → Sistema → Salvaschermo → Modalità salvaschermo → NANZIOW TV Salvaschermo (si installa da Add-on → Installa da repository → Salvaschermo).
+- **Tessera in prima posizione:** Impostazioni → Interfaccia → Aspetto → Skin → Impostazioni → Tessera in prima posizione.
