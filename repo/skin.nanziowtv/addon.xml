@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="skin.nanziowtv" version="1.1.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
+		<res width="1920" height="1280" aspect="3:2" default="false" folder="xml" />
+		<res width="1920" height="1200" aspect="16:10" default="false" folder="xml" />
+		<res width="2040" height="1080" aspect="17:9" default="false" folder="xml" />
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="2560" height="1080" aspect="21:9" default="false" folder="xml" />
+		<res width="2338" height="1080" aspect="19.5:9" default="false" folder="xml" />
+		<res width="2160" height="1080" aspect="18:9" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<source>https://github.com/NANZIOW/NANZIOWTV</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+		<summary lang="it_IT">Skin scura per NANZIOW TV, con accenti blu e tricolore.</summary>
+		<summary lang="en_GB">Dark skin for NANZIOW TV with blue and tricolour accents.</summary>
+		<description lang="it_IT">NANZIOW TV Skin e' una variante dello skin Estuary di Kodi, con colori scuri, accenti blu e verde-bianco-rosso e il logo NANZIOW TV sulla schermata Home. Si basa sul lavoro di phil65 e Ichabod Fletchman (Team Kodi), con licenza CC BY-SA 4.0 e GPL 2.0.</description>
+		<description lang="en_GB">NANZIOW TV Skin is a variant of Kodi's Estuary skin with dark colours, blue and green-white-red accents and the NANZIOW TV logo on the Home screen. It is based on the work of phil65 and Ichabod Fletchman (Team Kodi), licensed CC BY-SA 4.0 and GPL 2.0.</description>
+	</extension>
+</addon>
