@@ -267,6 +267,17 @@ class TestServizio(unittest.TestCase):
     def test_senza_finestra_non_fa_nulla(self):
         self.assertFalse(self.s.controlla())  # nello stub nessuna finestra e' attiva
 
+    def test_leggi_warp(self):
+        self.assertEqual(self.s.leggi_warp("ip=1.2.3.4\nwarp=on\nloc=IT"), "on")
+        self.assertEqual(self.s.leggi_warp("warp=plus"), "on")
+        self.assertEqual(self.s.leggi_warp("ip=1.2.3.4\nwarp=off"), "off")
+        self.assertEqual(self.s.leggi_warp(""), "off")
+
+    def test_controllo_warp_non_parte_senza_la_skin(self):
+        self.s._stato.update(t=0.0, attivo=False)
+        self.s.controlla_warp_se_serve()   # nello stub la skin non e' attiva
+        self.assertFalse(self.s._stato["attivo"])
+
 
 class TestStruttura(unittest.TestCase):
     def test_il_servizio_dichiarato_esiste(self):

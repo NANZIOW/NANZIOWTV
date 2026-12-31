@@ -1,3 +1,4 @@
+import re
 import glob
 import os
 import unittest
@@ -59,13 +60,21 @@ class TestSkin(unittest.TestCase):
         home = leggi("xml", "Home.xml")
         inc = leggi("xml", "Includes_Home.xml")
         self.assertNotIn('id="9100"', home)             # il vecchio gruppo logo non c'e' piu'
-        self.assertIn("nanziow_hero.jpg", home)          # sfondo fisso
+        self.assertIn("$VAR[NanziowFondoVar]", home)       # sfondo (fisso, cambia con la tessera)
+        self.assertIn("nanziow_hero.jpg", leggi("xml", "Variables.xml"))
         self.assertNotIn("$VAR[HomeFanartVar]", home)
         self.assertIn("<orientation>horizontal</orientation>", home)  # menu in alto
         self.assertIn('WidgetListNanziow', home)
         self.assertIn('name="WidgetListNanziow"', inc)
         self.assertIn("plugin://plugin.video.nanziowtv/", inc)
         self.assertNotIn("<onup>20000</onup>", inc)
+        self.assertIn("nanziow_wg", home)                    # stato WireGuard
+        self.assertIn("NanziowSalutoVar", home)
+        self.assertIn("NanziowFondoVar", home)
+        inc_i = leggi("xml", "Includes_Home.xml")
+        self.assertEqual(inc_i.count('name="desc"'), 9)      # descrizione di ogni tessera
+        for f in re.findall(r"nanziow_bg_\w+\.jpg", inc_i):
+            self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
         self.assertIn('id="710"', home)                      # ingranaggio impostazioni
         self.assertIn("ActivateWindow(settings)", home)
@@ -75,7 +84,6 @@ class TestSkin(unittest.TestCase):
             self.assertNotIn(gone, home)
         for f in ("nanziow_hero.jpg", "nanziow_fade_left.png", "nanziow_fade_bottom.png", "nanziow_tools.png"):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
-        import re
         for ic in re.findall(r"<icon>([^<]+)</icon>", inc):
             if ic.startswith("nanziow_"):
                 self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", ic)), ic)

@@ -1266,6 +1266,13 @@
 					<animation effect="fade" start="0" end="100" time="300" condition="Window.Previous(fullscreenvideo) | Window.Previous(FullscreenGame) | Window.Previous(startup)">WindowOpen</animation>
 					<include>ColoredBackgroundImages</include>
 				</control>
+				<control type="image">
+					<description>Sfondo NANZIOW TV dietro le liste</description>
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="40FFFFFF">nanziow_hero.jpg</texture>
+					<visible>!Window.IsActive(Home) + !Player.HasVideo</visible>
+				</control>
 				<control type="group" id="31111">
 					<visible>!Window.IsActive(Home) + [![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))]</visible>
 					<depth>DepthBackground</depth>
