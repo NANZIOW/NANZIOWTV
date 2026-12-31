@@ -66,6 +66,13 @@ class TestSkin(unittest.TestCase):
         self.assertIn('name="WidgetListNanziow"', inc)
         self.assertIn("plugin://plugin.video.nanziowtv/", inc)
         self.assertNotIn("<onup>20000</onup>", inc)
+        self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
+        self.assertIn('id="710"', home)                      # ingranaggio impostazioni
+        self.assertIn("ActivateWindow(settings)", home)
+        self.assertIn("favouritesbrowser", inc)
+        self.assertLess(inc.index("PREFERITI"), inc.index("<label>TOOLS"))
+        for gone in ("$LOCALIZE[342]", "$LOCALIZE[20343]", "$LOCALIZE[2]</label>"):
+            self.assertNotIn(gone, home)
         for f in ("nanziow_hero.jpg", "nanziow_fade_left.png", "nanziow_fade_bottom.png", "nanziow_tools.png"):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         import re

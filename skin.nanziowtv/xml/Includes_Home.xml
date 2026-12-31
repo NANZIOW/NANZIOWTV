@@ -5,8 +5,8 @@
 		<height>100%</height>
 		<scrolltime tween="cubic" easing="out">500</scrolltime>
 		<itemgap>-160</itemgap>
-		<onup>9000</onup>
-		<ondown>20001</ondown>
+		<onup>700</onup>
+		<ondown>710</ondown>
 		<usecontrolcoords>true</usecontrolcoords>
 	</include>
 	<include name="CategoryLabel">
@@ -102,11 +102,11 @@
 					</control>
 					<control type="grouplist" id="$PARAM[button_id]567">
 						<width>100%</width>
-						<onup>9000</onup>
+						<onup>700</onup>
 						<ondown>9000</ondown>
 						<orientation>horizontal</orientation>
 						<align>center</align>
-						<onleft>9000</onleft>
+						<onleft>noop</onleft>
 						<control type="button" id="$PARAM[button_id]">
 							<width>auto</width>
 							<height>110</height>
@@ -493,6 +493,11 @@
 						<label>NANZIOW TV</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/,return)</onclick>
 						<icon>nanziow_logo.png</icon>
+					</item>
+					<item>
+						<label>PREFERITI</label>
+						<onclick>ActivateWindow(favouritesbrowser)</onclick>
+						<icon>nanziow_preferiti.png</icon>
 					</item>
 					<item>
 						<label>TOOLS</label>
@@ -1167,7 +1172,7 @@
 	<include name="WidgetListCommon">
 		<scrolltime tween="cubic" easing="out">500</scrolltime>
 		<orientation>horizontal</orientation>
-		<onleft>9000</onleft>
+		<onleft>noop</onleft>
 		<onright>noop</onright>
 		<onunfocus>SetProperty(listposition,$INFO[Container($PARAM[list_id]).Position],home)</onunfocus>
 		<onfocus>Control.Move($PARAM[list_id],-$INFO[Container($PARAM[list_id]).Position])</onfocus>
