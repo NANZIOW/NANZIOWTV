@@ -17,7 +17,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.39" provider-name="NANZIOW">
+<addon id="plugin.video.nanziowtv" name="NANZIOW TV" version="1.3.40" provider-name="NANZIOW">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
     <import addon="plugin.video.mandrakodi"/>
@@ -33,6 +33,7 @@
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
     <news>Novita' recenti:
+- Con la skin NANZIOW TV la Home mostra se WireGuard e' acceso o spento
 - UPDATE CODE visibile solo all'amministratore
 - Errori piu' semplici da capire; il dettaglio tecnico e' in INFO / DIAGNOSI. Messaggio chiaro se MandraKodi non e' installato
 - LISTA EVENTI 1 e le altre voci tornano raggiungibili: la ricerca non scarta piu' le cartelle valide di MandraKodi
@@ -86,7 +87,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="skin.nanziowtv" version="1.2.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
+<addon id="skin.nanziowtv" version="1.3.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
