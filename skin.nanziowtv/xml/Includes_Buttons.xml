@@ -182,6 +182,29 @@
 			</control>
 		</definition>
 	</include>
+	<include name="NanziowIconButton">
+		<definition>
+			<control type="radiobutton" id="$PARAM[control_id]">
+				<width>110</width>
+				<height>100</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<onclick>$PARAM[onclick]</onclick>
+				<font></font>
+				<label>$PARAM[label]</label>
+				<texturefocus colordiffuse="button_focus">buttons/roundbutton-fo.png</texturefocus>
+				<texturenofocus />
+				<radioposx>21</radioposx>
+				<radioposy>18</radioposy>
+				<radiowidth>68</radiowidth>
+				<radioheight>68</radioheight>
+				<textureradioonfocus colordiffuse="white">$PARAM[icon]</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="white">$PARAM[icon]</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="white">$PARAM[icon]</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="white">$PARAM[icon]</textureradiooffnofocus>
+			</control>
+		</definition>
+	</include>
 	<include name="IconButton">
 		<param name="height">120</param>
 		<param name="visible">true</param>
