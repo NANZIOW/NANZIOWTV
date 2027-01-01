@@ -71,7 +71,7 @@ class TestSkin(unittest.TestCase):
         self.assertIn("nanziow_wg", home)                    # stato WireGuard
         self.assertIn("NanziowFondoVar", home)
         inc_i = leggi("xml", "Includes_Home.xml")
-        self.assertEqual(len(set(re.findall(r'name="desc">([^<]+)<', inc_i))), 11)      # descrizione di ogni tessera
+        self.assertEqual(len(set(re.findall(r'name="desc">([^<]+)<', inc_i))), 14)      # descrizione di ogni tessera
         self.assertNotIn('name="fondo"', inc_i)              # lo sfondo non cambia da tessera a tessera
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
         self.assertNotIn('id="710"', home)                   # niente ingranaggio
