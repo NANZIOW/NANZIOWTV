@@ -800,7 +800,6 @@
 		<value>$INFO[ListItem.Duration,$LOCALIZE[180]: ][CR]$VAR[VideoCodecVar,, ]$INFO[ListItem.VideoResolution,| , ]$VAR[VideoResolutionTypeVar,, ]$VAR[VideoHDRVar,| , ]$INFO[ListItem.VideoAspect,| ,:1 ]$VAR[AudioCodecVar,| , ]$VAR[AudioChannelsVar]</value>
 	</variable>
 	<variable name="NanziowFondoVar">
-		<value condition="Control.HasFocus(18010) + !String.IsEmpty(Container(18010).ListItem.Property(fondo))">$INFO[Container(18010).ListItem.Property(fondo)]</value>
 		<value>nanziow_hero.jpg</value>
 	</variable>
 	<variable name="PrimaTesseraVar">

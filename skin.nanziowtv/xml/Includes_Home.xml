@@ -412,76 +412,67 @@
 				</include>
 				<visible>$PARAM[visible]</visible>
 				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
-				<itemlayout width="310" height="340">
+				<itemlayout width="340" height="340">
 					<control type="group">
 						<left>70</left>
 						<control type="image">
-							<width>316</width>
+							<width>300</width>
 							<height>200</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+							<texture border="30">nanziow_card.png</texture>
 						</control>
 						<control type="image">
-							<centertop>74</centertop>
-							<left>58</left>
-							<width>200</width>
-							<height>$PARAM[icon_height]</height>
+							<left>75</left>
+							<top>25</top>
+							<width>150</width>
+							<height>150</height>
 							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
 							<aspectratio>keep</aspectratio>
 						</control>
-						<control type="textbox">
-							<left>38</left>
-							<top>106</top>
-							<width>240</width>
-							<height>70</height>
+						<control type="label">
+							<left>0</left>
+							<top>212</top>
+							<width>300</width>
+							<height>44</height>
 							<label>$INFO[ListItem.Label]</label>
 							<font>font25_narrow</font>
+							<textcolor>grey</textcolor>
 							<shadowcolor>text_shadow</shadowcolor>
 							<align>center</align>
 							<aligny>center</aligny>
 						</control>
 					</control>
 				</itemlayout>
-				<focusedlayout width="310" height="340">
+				<focusedlayout width="340" height="340">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
 						<left>70</left>
 						<animation type="Focus">
-							<effect type="zoom" start="100" end="115" time="200" tween="sine" easing="inout" center="228,70" />
+							<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="150,100" />
 						</animation>
 						<animation type="Unfocus">
-							<effect type="zoom" start="115" end="100" time="200" tween="sine" easing="inout" center="228,70" />
+							<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="150,100" />
 						</animation>
 						<control type="image">
-							<width>316</width>
+							<width>300</width>
 							<height>200</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+							<texture border="30">nanziow_card_focus.png</texture>
 						</control>
 						<control type="image">
-							<width>316</width>
-							<height>200</height>
-							<texture colordiffuse="button_focus">colors/grey.png</texture>
-							<bordersize>20</bordersize>
-							<include>Animation_FocusTextureFade</include>
-						</control>
-						<control type="image">
-							<centertop>74</centertop>
-							<left>58</left>
-							<width>200</width>
-							<height>$PARAM[icon_height]</height>
+							<left>75</left>
+							<top>25</top>
+							<width>150</width>
+							<height>150</height>
 							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
 							<aspectratio>keep</aspectratio>
 						</control>
-						<control type="textbox">
-							<left>38</left>
-							<top>106</top>
-							<width>240</width>
-							<height>70</height>
+						<control type="label">
+							<left>0</left>
+							<top>212</top>
+							<width>300</width>
+							<height>44</height>
 							<label>$INFO[ListItem.Label]</label>
 							<font>font25_narrow</font>
+							<textcolor>white</textcolor>
 							<shadowcolor>text_shadow</shadowcolor>
 							<align>center</align>
 							<aligny>center</aligny>
@@ -501,7 +492,6 @@
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
 						<icon>nanziow_preferiti.png</icon>
 						<property name="desc">I tuoi preferiti di Kodi</property>
-						<property name="fondo">nanziow_bg_preferiti.jpg</property>
 						<visible>Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
@@ -516,7 +506,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
 						<icon>nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
-						<property name="fondo">nanziow_bg_misti.jpg</property>
 						<visible>Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
@@ -524,7 +513,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=LAST+MINUTE&amp;dentro=,return)</onclick>
 						<icon>nanziow_last_minute.png</icon>
 						<property name="desc">Le ultime novità appena arrivate</property>
-						<property name="fondo">nanziow_bg_lastminute.jpg</property>
 						<visible>Skin.HasSetting(prima_lastminute)</visible>
 					</item>
 					<item>
@@ -532,7 +520,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SKY+%28M3U8%29&amp;dentro=,return)</onclick>
 						<icon>nanziow_canali_sport_2.png</icon>
 						<property name="desc">I canali sportivi</property>
-						<property name="fondo">nanziow_bg_sport.jpg</property>
 						<visible>Skin.HasSetting(prima_sport)</visible>
 					</item>
 					<item>
@@ -540,7 +527,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=CERCA+FILM-SERIE&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_cerca_film_serie_2.png</icon>
 						<property name="desc">Cerca film e serie TV</property>
-						<property name="fondo">nanziow_bg_film.jpg</property>
 						<visible>Skin.HasSetting(prima_film)</visible>
 					</item>
 					<item>
@@ -548,7 +534,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SALA+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_sala_1_2.png</icon>
 						<property name="desc">La sala cinema</property>
-						<property name="fondo">nanziow_bg_sala.jpg</property>
 						<visible>Skin.HasSetting(prima_sala)</visible>
 					</item>
 					<item>
@@ -556,7 +541,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=VOD+IPTV+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_vod_2.png</icon>
 						<property name="desc">Film e serie on demand</property>
-						<property name="fondo">nanziow_bg_vod.jpg</property>
 						<visible>Skin.HasSetting(prima_vod)</visible>
 					</item>
 					<item>
@@ -571,7 +555,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
 						<icon>nanziow_tools.png</icon>
 						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
-						<property name="fondo">nanziow_bg_tools.jpg</property>
 						<visible>Skin.HasSetting(prima_tools)</visible>
 					</item>
 					<item>
@@ -586,7 +569,6 @@
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
 						<icon>nanziow_preferiti.png</icon>
 						<property name="desc">I tuoi preferiti di Kodi</property>
-						<property name="fondo">nanziow_bg_preferiti.jpg</property>
 						<visible>!Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
@@ -601,7 +583,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
 						<icon>nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
-						<property name="fondo">nanziow_bg_misti.jpg</property>
 						<visible>!Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
@@ -609,7 +590,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=LAST+MINUTE&amp;dentro=,return)</onclick>
 						<icon>nanziow_last_minute.png</icon>
 						<property name="desc">Le ultime novità appena arrivate</property>
-						<property name="fondo">nanziow_bg_lastminute.jpg</property>
 						<visible>!Skin.HasSetting(prima_lastminute)</visible>
 					</item>
 					<item>
@@ -617,7 +597,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SKY+%28M3U8%29&amp;dentro=,return)</onclick>
 						<icon>nanziow_canali_sport_2.png</icon>
 						<property name="desc">I canali sportivi</property>
-						<property name="fondo">nanziow_bg_sport.jpg</property>
 						<visible>!Skin.HasSetting(prima_sport)</visible>
 					</item>
 					<item>
@@ -625,7 +604,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=CERCA+FILM-SERIE&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_cerca_film_serie_2.png</icon>
 						<property name="desc">Cerca film e serie TV</property>
-						<property name="fondo">nanziow_bg_film.jpg</property>
 						<visible>!Skin.HasSetting(prima_film)</visible>
 					</item>
 					<item>
@@ -633,7 +611,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SALA+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_sala_1_2.png</icon>
 						<property name="desc">La sala cinema</property>
-						<property name="fondo">nanziow_bg_sala.jpg</property>
 						<visible>!Skin.HasSetting(prima_sala)</visible>
 					</item>
 					<item>
@@ -641,7 +618,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=VOD+IPTV+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
 						<icon>nanziow_vod_2.png</icon>
 						<property name="desc">Film e serie on demand</property>
-						<property name="fondo">nanziow_bg_vod.jpg</property>
 						<visible>!Skin.HasSetting(prima_vod)</visible>
 					</item>
 					<item>
@@ -656,7 +632,6 @@
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
 						<icon>nanziow_tools.png</icon>
 						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
-						<property name="fondo">nanziow_bg_tools.jpg</property>
 						<visible>!Skin.HasSetting(prima_tools)</visible>
 					</item>
 				</content>

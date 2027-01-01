@@ -72,8 +72,7 @@ class TestSkin(unittest.TestCase):
         self.assertIn("NanziowFondoVar", home)
         inc_i = leggi("xml", "Includes_Home.xml")
         self.assertEqual(len(set(re.findall(r'name="desc">([^<]+)<', inc_i))), 11)      # descrizione di ogni tessera
-        for f in re.findall(r"nanziow_bg_\w+\.jpg", inc_i):
-            self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
+        self.assertNotIn('name="fondo"', inc_i)              # lo sfondo non cambia da tessera a tessera
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
         self.assertNotIn('id="710"', home)                   # niente ingranaggio
         self.assertNotIn("NanziowSalutoVar", home + leggi("xml", "Variables.xml"))   # niente saluto
