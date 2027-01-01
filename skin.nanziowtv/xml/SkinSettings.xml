@@ -33,7 +33,7 @@
 				<control type="button" id="790">
 					<label>Tessera in prima posizione (Home)</label>
 					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(Tessera in prima posizione, Ordine predefinito|prima_nessuna|Nanziow Tv|prima_logo|Riprendi|prima_riprendi|Preferiti|prima_preferiti|Aggiorna|prima_aggiorna|Tools|prima_tools|Last Minute|prima_lastminute|Canali Sport|prima_sport|Canali Ita Misti|prima_misti|Cerca Film-Serie|prima_film|Sala 1|prima_sala|Vod|prima_vod)</onclick>
+					<onclick>Skin.SelectBool(Tessera in prima posizione, Ordine predefinito|prima_nessuna|Nanziow Tv|prima_logo|Riprendi|prima_riprendi|Preferiti|prima_preferiti|Aggiorna|prima_aggiorna|Tools|prima_tools|Last Minute|prima_lastminute|Canali Sport|prima_sport|Canali Ita Misti|prima_misti|Squadra del Cuore|prima_squadra|Cerca Film-Serie|prima_film|Sala 1|prima_sala|Vod|prima_vod|Novità|prima_novita|Ricerca Globale|prima_ricerca)</onclick>
 					<label2>$VAR[PrimaTesseraVar]</label2>
 				</control>
 				<control type="radiobutton" id="701">
