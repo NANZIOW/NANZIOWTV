@@ -139,15 +139,14 @@
 						<control type="image">
 							<width>300</width>
 							<height>200</height>
-							<texture border="30">nanziow_card.png</texture>
+							<texture>$PARAM[icon]</texture>
+							<aspectratio>stretch</aspectratio>
+							<colordiffuse>CCFFFFFF</colordiffuse>
 						</control>
 						<control type="image">
-							<left>75</left>
-							<top>25</top>
-							<width>150</width>
-							<height>150</height>
-							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
-							<aspectratio>keep</aspectratio>
+							<width>300</width>
+							<height>200</height>
+							<texture border="30">nanziow_ring.png</texture>
 						</control>
 						<control type="label">
 							<left>0</left>
@@ -168,23 +167,22 @@
 						<depth>DepthContentPopout</depth>
 						<left>70</left>
 						<animation type="Focus">
-							<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="150,100" />
+							<effect type="zoom" start="100" end="108" time="180" tween="sine" easing="inout" center="150,100" />
 						</animation>
 						<animation type="Unfocus">
-							<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="150,100" />
+							<effect type="zoom" start="108" end="100" time="180" tween="sine" easing="inout" center="150,100" />
 						</animation>
 						<control type="image">
 							<width>300</width>
 							<height>200</height>
-							<texture border="30">nanziow_card_focus.png</texture>
+							<texture>$PARAM[icon]</texture>
+							<aspectratio>stretch</aspectratio>
+							<colordiffuse>FFFFFFFF</colordiffuse>
 						</control>
 						<control type="image">
-							<left>75</left>
-							<top>25</top>
-							<width>150</width>
-							<height>150</height>
-							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
-							<aspectratio>keep</aspectratio>
+							<width>300</width>
+							<height>200</height>
+							<texture border="30">nanziow_ring_focus.png</texture>
 						</control>
 						<control type="label">
 							<left>0</left>
@@ -198,202 +196,209 @@
 							<align>center</align>
 							<aligny>center</aligny>
 						</control>
+						<control type="group">
+							<left>100</left>
+							<top>258</top>
+							<control type="image"><left>0</left><top>0</top><width>33</width><height>4</height><texture colordiffuse="FF009246">colors/grey.png</texture></control>
+							<control type="image"><left>33</left><top>0</top><width>34</width><height>4</height><texture colordiffuse="FFFFFFFF">colors/grey.png</texture></control>
+							<control type="image"><left>67</left><top>0</top><width>33</width><height>4</height><texture colordiffuse="FFCE2B37">colors/grey.png</texture></control>
+						</control>
 					</control>
 				</focusedlayout>
 				<content>
 					<item>
 						<label>NANZIOW TV</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/,return)</onclick>
-						<icon>nanziow_logo.png</icon>
+						<icon>cover_nanziow_logo.png</icon>
 						<property name="desc">Il menu completo di NANZIOW TV</property>
 						<visible>Skin.HasSetting(prima_logo)</visible>
 					</item>
 					<item>
 						<label>PREFERITI</label>
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
-						<icon>nanziow_preferiti.png</icon>
+						<icon>cover_nanziow_preferiti.png</icon>
 						<property name="desc">I tuoi preferiti di Kodi</property>
 						<visible>Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
 						<label>RIPRENDI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
+						<icon>cover_nanziow_riprendi.png</icon>
 						<property name="desc">Riapre l'ultima voce che hai usato</property>
 						<visible>Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>CANALI ITA MISTI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
-						<icon>nanziow_canali_misti_2.png</icon>
+						<icon>cover_nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
 						<visible>Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
 						<label>SQUADRA DEL CUORE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=squadra,return)</onclick>
-						<icon>nanziow_squadra_del_cuore.png</icon>
+						<icon>cover_nanziow_squadra_del_cuore.png</icon>
 						<property name="desc">Apri i contenuti della tua squadra del cuore</property>
 						<visible>Skin.HasSetting(prima_squadra)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=LAST+MINUTE&amp;dentro=,return)</onclick>
-						<icon>nanziow_last_minute.png</icon>
+						<icon>cover_nanziow_last_minute.png</icon>
 						<property name="desc">Le ultime novità appena arrivate</property>
 						<visible>Skin.HasSetting(prima_lastminute)</visible>
 					</item>
 					<item>
 						<label>CANALI SPORT</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SKY+%28M3U8%29&amp;dentro=,return)</onclick>
-						<icon>nanziow_canali_sport_2.png</icon>
+						<icon>cover_nanziow_canali_sport_2.png</icon>
 						<property name="desc">I canali sportivi</property>
 						<visible>Skin.HasSetting(prima_sport)</visible>
 					</item>
 					<item>
 						<label>CERCA FILM-SERIE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=CERCA+FILM-SERIE&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_cerca_film_serie_2.png</icon>
+						<icon>cover_nanziow_cerca_film_serie_2.png</icon>
 						<property name="desc">Cerca film e serie TV</property>
 						<visible>Skin.HasSetting(prima_film)</visible>
 					</item>
 					<item>
 						<label>SALA 1</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SALA+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_sala_1_2.png</icon>
+						<icon>cover_nanziow_sala_1_2.png</icon>
 						<property name="desc">La sala cinema</property>
 						<visible>Skin.HasSetting(prima_sala)</visible>
 					</item>
 					<item>
 						<label>VOD</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=VOD+IPTV+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_vod_2.png</icon>
+						<icon>cover_nanziow_vod_2.png</icon>
 						<property name="desc">Film e serie on demand</property>
 						<visible>Skin.HasSetting(prima_vod)</visible>
 					</item>
 					<item>
 						<label>NOVITÀ</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=news&amp;action=mainlist,return)</onclick>
-						<icon>nanziow_novita.png</icon>
+						<icon>cover_nanziow_novita.png</icon>
 						<property name="desc">Le ultime novità di Stream4Me</property>
 						<visible>Skin.HasSetting(prima_novita)</visible>
 					</item>
 					<item>
 						<label>RICERCA GLOBALE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=globalsearch&amp;action=Search&amp;mode=all,return)</onclick>
-						<icon>nanziow_ricercaglobale.png</icon>
+						<icon>cover_nanziow_ricercaglobale.png</icon>
 						<property name="desc">Cerca contenuti in tutti i canali Stream4Me</property>
 						<visible>Skin.HasSetting(prima_ricerca)</visible>
 					</item>
 					<item>
 						<label>AGGIORNA</label>
 						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
-						<icon>nanziow_aggiorna.png</icon>
+						<icon>cover_nanziow_aggiorna.png</icon>
 						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
 						<visible>Skin.HasSetting(prima_aggiorna)</visible>
 					</item>
 					<item>
 						<label>TOOLS</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
-						<icon>nanziow_tools.png</icon>
+						<icon>cover_nanziow_tools.png</icon>
 						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
 						<visible>Skin.HasSetting(prima_tools)</visible>
 					</item>
 					<item>
 						<label>NANZIOW TV</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/,return)</onclick>
-						<icon>nanziow_logo.png</icon>
+						<icon>cover_nanziow_logo.png</icon>
 						<property name="desc">Il menu completo di NANZIOW TV</property>
 						<visible>!Skin.HasSetting(prima_logo)</visible>
 					</item>
 					<item>
 						<label>PREFERITI</label>
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
-						<icon>nanziow_preferiti.png</icon>
+						<icon>cover_nanziow_preferiti.png</icon>
 						<property name="desc">I tuoi preferiti di Kodi</property>
 						<visible>!Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
 						<label>RIPRENDI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
+						<icon>cover_nanziow_riprendi.png</icon>
 						<property name="desc">Riapre l'ultima voce che hai usato</property>
 						<visible>!Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>CANALI ITA MISTI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
-						<icon>nanziow_canali_misti_2.png</icon>
+						<icon>cover_nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
 						<visible>!Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
 						<label>SQUADRA DEL CUORE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=squadra,return)</onclick>
-						<icon>nanziow_squadra_del_cuore.png</icon>
+						<icon>cover_nanziow_squadra_del_cuore.png</icon>
 						<property name="desc">Apri i contenuti della tua squadra del cuore</property>
 						<visible>!Skin.HasSetting(prima_squadra)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=LAST+MINUTE&amp;dentro=,return)</onclick>
-						<icon>nanziow_last_minute.png</icon>
+						<icon>cover_nanziow_last_minute.png</icon>
 						<property name="desc">Le ultime novità appena arrivate</property>
 						<visible>!Skin.HasSetting(prima_lastminute)</visible>
 					</item>
 					<item>
 						<label>CANALI SPORT</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SKY+%28M3U8%29&amp;dentro=,return)</onclick>
-						<icon>nanziow_canali_sport_2.png</icon>
+						<icon>cover_nanziow_canali_sport_2.png</icon>
 						<property name="desc">I canali sportivi</property>
 						<visible>!Skin.HasSetting(prima_sport)</visible>
 					</item>
 					<item>
 						<label>CERCA FILM-SERIE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=CERCA+FILM-SERIE&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_cerca_film_serie_2.png</icon>
+						<icon>cover_nanziow_cerca_film_serie_2.png</icon>
 						<property name="desc">Cerca film e serie TV</property>
 						<visible>!Skin.HasSetting(prima_film)</visible>
 					</item>
 					<item>
 						<label>SALA 1</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=SALA+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_sala_1_2.png</icon>
+						<icon>cover_nanziow_sala_1_2.png</icon>
 						<property name="desc">La sala cinema</property>
 						<visible>!Skin.HasSetting(prima_sala)</visible>
 					</item>
 					<item>
 						<label>VOD</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=VOD+IPTV+1&amp;dentro=ON+DEMAND%2FMOVIE+CLUB,return)</onclick>
-						<icon>nanziow_vod_2.png</icon>
+						<icon>cover_nanziow_vod_2.png</icon>
 						<property name="desc">Film e serie on demand</property>
 						<visible>!Skin.HasSetting(prima_vod)</visible>
 					</item>
 					<item>
 						<label>NOVITÀ</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=news&amp;action=mainlist,return)</onclick>
-						<icon>nanziow_novita.png</icon>
+						<icon>cover_nanziow_novita.png</icon>
 						<property name="desc">Le ultime novità di Stream4Me</property>
 						<visible>!Skin.HasSetting(prima_novita)</visible>
 					</item>
 					<item>
 						<label>RICERCA GLOBALE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=globalsearch&amp;action=Search&amp;mode=all,return)</onclick>
-						<icon>nanziow_ricercaglobale.png</icon>
+						<icon>cover_nanziow_ricercaglobale.png</icon>
 						<property name="desc">Cerca contenuti in tutti i canali Stream4Me</property>
 						<visible>!Skin.HasSetting(prima_ricerca)</visible>
 					</item>
 					<item>
 						<label>AGGIORNA</label>
 						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
-						<icon>nanziow_aggiorna.png</icon>
+						<icon>cover_nanziow_aggiorna.png</icon>
 						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
 						<visible>!Skin.HasSetting(prima_aggiorna)</visible>
 					</item>
 					<item>
 						<label>TOOLS</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
-						<icon>nanziow_tools.png</icon>
+						<icon>cover_nanziow_tools.png</icon>
 						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
 						<visible>!Skin.HasSetting(prima_tools)</visible>
 					</item>

@@ -51,6 +51,8 @@
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<control type="group" id="2000">
 				<left>0</left>
+				<animation effect="fade" start="0" end="100" time="350">WindowOpen</animation>
+				<animation effect="slide" start="0,40" end="0,0" time="350" tween="cubic" easing="out">WindowOpen</animation>
 				<top>400</top>
 				<animation type="Conditional" condition="Control.IsVisible(20000)" reversible="false">
 					<effect type="slide" end="0,20" time="60" tween="sine" />

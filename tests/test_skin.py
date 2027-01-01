@@ -83,7 +83,7 @@ class TestSkin(unittest.TestCase):
         for f in ("nanziow_hero.jpg", "nanziow_fade_left.png", "nanziow_fade_bottom.png", "nanziow_tools.png"):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         for ic in re.findall(r"<icon>([^<]+)</icon>", inc):
-            if ic.startswith("nanziow_"):
+            if ic.startswith(("nanziow_", "cover_nanziow_")):
                 self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", ic)), ic)
         self.assertGreaterEqual(inc.count("action=voce"), 6)   # le categorie dell'add-on
         # Le tessere richieste sono definite nella skin e nell'ordine previsto.
