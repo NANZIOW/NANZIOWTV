@@ -90,7 +90,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="skin.nanziowtv" version="1.7.2" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
+<addon id="skin.nanziowtv" version="1.8.0" name="NANZIOW TV Skin" provider-name="NANZIOW (basata su Estuary di phil65 e Ichabod Fletchman, Team Kodi)">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="screensaver.nanziowtv" version="1.0.0"/>
