@@ -505,19 +505,19 @@
 						<visible>Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
+						<label>RIPRENDI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
+						<icon>nanziow_riprendi.png</icon>
+						<property name="desc">Riapre l'ultima voce che hai usato</property>
+						<visible>Skin.HasSetting(prima_riprendi)</visible>
+					</item>
+					<item>
 						<label>CANALI ITA MISTI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
 						<icon>nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
 						<property name="fondo">nanziow_bg_misti.jpg</property>
 						<visible>Skin.HasSetting(prima_misti)</visible>
-					</item>
-					<item>
-						<label>RIPRENDI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
-						<property name="desc">Riapre l'ultima voce che hai usato</property>
-						<visible>Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
@@ -590,19 +590,19 @@
 						<visible>!Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
+						<label>RIPRENDI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
+						<icon>nanziow_riprendi.png</icon>
+						<property name="desc">Riapre l'ultima voce che hai usato</property>
+						<visible>!Skin.HasSetting(prima_riprendi)</visible>
+					</item>
+					<item>
 						<label>CANALI ITA MISTI</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
 						<icon>nanziow_canali_misti_2.png</icon>
 						<property name="desc">Canali italiani di ogni genere</property>
 						<property name="fondo">nanziow_bg_misti.jpg</property>
 						<visible>!Skin.HasSetting(prima_misti)</visible>
-					</item>
-					<item>
-						<label>RIPRENDI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
-						<property name="desc">Riapre l'ultima voce che hai usato</property>
-						<visible>!Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
