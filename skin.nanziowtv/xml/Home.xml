@@ -50,13 +50,6 @@
 			<top>170</top>
 			<visible>!Player.HasMedia</visible>
 			<control type="label">
-				<left>0</left><top>-45</top><width>1000</width><height>40</height>
-				<font>font27</font>
-				<textcolor>button_focus</textcolor>
-				<shadowcolor>text_shadow</shadowcolor>
-				<label>$VAR[NanziowSalutoVar]</label>
-			</control>
-			<control type="label">
 				<left>0</left><top>0</top><width>1000</width><height>90</height>
 				<font>font60</font>
 				<textcolor>white</textcolor>
@@ -250,29 +243,6 @@
 			<shadowcolor>text_shadow</shadowcolor>
 			<label>$INFO[Container(18010).ListItem.Property(desc)]</label>
 			<visible>!Player.HasMedia + Control.HasFocus(18010)</visible>
-		</control>
-		<control type="group">
-			<description>Ingranaggio impostazioni (in basso a destra)</description>
-			<depth>DepthBars</depth>
-			<left>1790</left>
-			<top>900</top>
-			<visible>!Player.HasMedia</visible>
-			<control type="image">
-				<left>0</left><top>0</top><width>90</width><height>90</height>
-				<texture colordiffuse="button_focus" border="20">lists/focus.png</texture>
-				<visible>Control.HasFocus(710)</visible>
-			</control>
-			<control type="button" id="710">
-				<left>10</left><top>10</top><width>70</width><height>70</height>
-				<label></label>
-				<texturefocus colordiffuse="white">icons/settings.png</texturefocus>
-				<texturenofocus colordiffuse="B3FFFFFF">icons/settings.png</texturenofocus>
-				<onclick>ActivateWindow(settings)</onclick>
-				<onup>18000</onup>
-				<onleft>18000</onleft>
-				<ondown>710</ondown>
-				<onright>710</onright>
-			</control>
 		</control>
 	</controls>
 </window>

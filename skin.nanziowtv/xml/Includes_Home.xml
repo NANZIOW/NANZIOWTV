@@ -6,7 +6,7 @@
 		<scrolltime tween="cubic" easing="out">500</scrolltime>
 		<itemgap>-160</itemgap>
 		<onup>700</onup>
-		<ondown>710</ondown>
+		<ondown>noop</ondown>
 		<usecontrolcoords>true</usecontrolcoords>
 	</include>
 	<include name="CategoryLabel">
@@ -497,13 +497,6 @@
 						<visible>Skin.HasSetting(prima_logo)</visible>
 					</item>
 					<item>
-						<label>RIPRENDI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
-						<property name="desc">Riapre l'ultima voce che hai usato</property>
-						<visible>Skin.HasSetting(prima_riprendi)</visible>
-					</item>
-					<item>
 						<label>PREFERITI</label>
 						<onclick>ActivateWindow(favouritesbrowser)</onclick>
 						<icon>nanziow_preferiti.png</icon>
@@ -512,19 +505,19 @@
 						<visible>Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
-						<label>AGGIORNA</label>
-						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
-						<icon>nanziow_aggiorna.png</icon>
-						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
-						<visible>Skin.HasSetting(prima_aggiorna)</visible>
+						<label>CANALI ITA MISTI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
+						<icon>nanziow_canali_misti_2.png</icon>
+						<property name="desc">Canali italiani di ogni genere</property>
+						<property name="fondo">nanziow_bg_misti.jpg</property>
+						<visible>Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
-						<label>TOOLS</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
-						<icon>nanziow_tools.png</icon>
-						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
-						<property name="fondo">nanziow_bg_tools.jpg</property>
-						<visible>Skin.HasSetting(prima_tools)</visible>
+						<label>RIPRENDI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
+						<icon>nanziow_riprendi.png</icon>
+						<property name="desc">Riapre l'ultima voce che hai usato</property>
+						<visible>Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
@@ -541,14 +534,6 @@
 						<property name="desc">I canali sportivi</property>
 						<property name="fondo">nanziow_bg_sport.jpg</property>
 						<visible>Skin.HasSetting(prima_sport)</visible>
-					</item>
-					<item>
-						<label>CANALI ITA MISTI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
-						<icon>nanziow_canali_misti_2.png</icon>
-						<property name="desc">Canali italiani di ogni genere</property>
-						<property name="fondo">nanziow_bg_misti.jpg</property>
-						<visible>Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
 						<label>CERCA FILM-SERIE</label>
@@ -575,18 +560,26 @@
 						<visible>Skin.HasSetting(prima_vod)</visible>
 					</item>
 					<item>
+						<label>AGGIORNA</label>
+						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
+						<icon>nanziow_aggiorna.png</icon>
+						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
+						<visible>Skin.HasSetting(prima_aggiorna)</visible>
+					</item>
+					<item>
+						<label>TOOLS</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
+						<icon>nanziow_tools.png</icon>
+						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
+						<property name="fondo">nanziow_bg_tools.jpg</property>
+						<visible>Skin.HasSetting(prima_tools)</visible>
+					</item>
+					<item>
 						<label>NANZIOW TV</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/,return)</onclick>
 						<icon>nanziow_logo.png</icon>
 						<property name="desc">Il menu completo di NANZIOW TV</property>
 						<visible>!Skin.HasSetting(prima_logo)</visible>
-					</item>
-					<item>
-						<label>RIPRENDI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
-						<icon>nanziow_riprendi.png</icon>
-						<property name="desc">Riapre l'ultima voce che hai usato</property>
-						<visible>!Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>PREFERITI</label>
@@ -597,19 +590,19 @@
 						<visible>!Skin.HasSetting(prima_preferiti)</visible>
 					</item>
 					<item>
-						<label>AGGIORNA</label>
-						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
-						<icon>nanziow_aggiorna.png</icon>
-						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
-						<visible>!Skin.HasSetting(prima_aggiorna)</visible>
+						<label>CANALI ITA MISTI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
+						<icon>nanziow_canali_misti_2.png</icon>
+						<property name="desc">Canali italiani di ogni genere</property>
+						<property name="fondo">nanziow_bg_misti.jpg</property>
+						<visible>!Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
-						<label>TOOLS</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
-						<icon>nanziow_tools.png</icon>
-						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
-						<property name="fondo">nanziow_bg_tools.jpg</property>
-						<visible>!Skin.HasSetting(prima_tools)</visible>
+						<label>RIPRENDI</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=riprendi,return)</onclick>
+						<icon>nanziow_riprendi.png</icon>
+						<property name="desc">Riapre l'ultima voce che hai usato</property>
+						<visible>!Skin.HasSetting(prima_riprendi)</visible>
 					</item>
 					<item>
 						<label>LAST MINUTE</label>
@@ -626,14 +619,6 @@
 						<property name="desc">I canali sportivi</property>
 						<property name="fondo">nanziow_bg_sport.jpg</property>
 						<visible>!Skin.HasSetting(prima_sport)</visible>
-					</item>
-					<item>
-						<label>CANALI ITA MISTI</label>
-						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=ITA+DADDY+%28Online%29&amp;dentro=LIVE,return)</onclick>
-						<icon>nanziow_canali_misti_2.png</icon>
-						<property name="desc">Canali italiani di ogni genere</property>
-						<property name="fondo">nanziow_bg_misti.jpg</property>
-						<visible>!Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
 						<label>CERCA FILM-SERIE</label>
@@ -658,6 +643,21 @@
 						<property name="desc">Film e serie on demand</property>
 						<property name="fondo">nanziow_bg_vod.jpg</property>
 						<visible>!Skin.HasSetting(prima_vod)</visible>
+					</item>
+					<item>
+						<label>AGGIORNA</label>
+						<onclick>RunPlugin(plugin://plugin.video.nanziowtv/?action=aggiorna)</onclick>
+						<icon>nanziow_aggiorna.png</icon>
+						<property name="desc">Controlla e installa gli aggiornamenti di NANZIOW TV</property>
+						<visible>!Skin.HasSetting(prima_aggiorna)</visible>
+					</item>
+					<item>
+						<label>TOOLS</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=tools,return)</onclick>
+						<icon>nanziow_tools.png</icon>
+						<property name="desc">Strumenti: velocità, IP, aggiornamenti e diagnosi</property>
+						<property name="fondo">nanziow_bg_tools.jpg</property>
+						<visible>!Skin.HasSetting(prima_tools)</visible>
 					</item>
 				</content>
 			</control>

@@ -69,17 +69,16 @@ class TestSkin(unittest.TestCase):
         self.assertIn("plugin://plugin.video.nanziowtv/", inc)
         self.assertNotIn("<onup>20000</onup>", inc)
         self.assertIn("nanziow_wg", home)                    # stato WireGuard
-        self.assertIn("NanziowSalutoVar", home)
         self.assertIn("NanziowFondoVar", home)
         inc_i = leggi("xml", "Includes_Home.xml")
         self.assertEqual(len(set(re.findall(r'name="desc">([^<]+)<', inc_i))), 11)      # descrizione di ogni tessera
         for f in re.findall(r"nanziow_bg_\w+\.jpg", inc_i):
             self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", f)), f)
         self.assertNotIn("tricolore", home.lower())          # niente bandiera in alto
-        self.assertIn('id="710"', home)                      # ingranaggio impostazioni
-        self.assertIn("ActivateWindow(settings)", home)
+        self.assertNotIn('id="710"', home)                   # niente ingranaggio
+        self.assertNotIn("NanziowSalutoVar", home + leggi("xml", "Variables.xml"))   # niente saluto
         self.assertIn("favouritesbrowser", inc)
-        self.assertLess(inc.index("PREFERITI"), inc.index("<label>TOOLS"))
+        self.assertLess(inc.index("<label>PREFERITI"), inc.index("<label>TOOLS"))
         for gone in ("$LOCALIZE[342]", "$LOCALIZE[20343]", "$LOCALIZE[2]</label>"):
             self.assertNotIn(gone, home)
         for f in ("nanziow_hero.jpg", "nanziow_fade_left.png", "nanziow_fade_bottom.png", "nanziow_tools.png"):

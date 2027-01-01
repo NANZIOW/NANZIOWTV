@@ -803,12 +803,6 @@
 		<value condition="Control.HasFocus(18010) + !String.IsEmpty(Container(18010).ListItem.Property(fondo))">$INFO[Container(18010).ListItem.Property(fondo)]</value>
 		<value>nanziow_hero.jpg</value>
 	</variable>
-	<variable name="NanziowSalutoVar">
-		<value condition="System.Time(05:00,12:59)">Buongiorno</value>
-		<value condition="System.Time(13:00,17:59)">Buon pomeriggio</value>
-		<value condition="System.Time(18:00,22:59)">Buonasera</value>
-		<value>Buonanotte</value>
-	</variable>
 	<variable name="PrimaTesseraVar">
 		<value condition="Skin.HasSetting(prima_logo)">Nanziow Tv</value>
 		<value condition="Skin.HasSetting(prima_riprendi)">Riprendi</value>
