@@ -514,6 +514,20 @@
 						<visible>Skin.HasSetting(prima_misti)</visible>
 					</item>
 					<item>
+						<label>SQUADRA DEL CUORE</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=squadra,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/squadra_del_cuore.png</icon>
+						<property name="desc">Apri i contenuti della tua squadra del cuore</property>
+						<visible>Skin.HasSetting(prima_squadra)</visible>
+					</item>
+					<item>
+						<label>SQUADRA DEL CUORE</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=squadra,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/squadra_del_cuore.png</icon>
+						<property name="desc">Apri i contenuti della tua squadra del cuore</property>
+						<visible>!Skin.HasSetting(prima_squadra)</visible>
+					</item>
+					<item>
 						<label>LAST MINUTE</label>
 						<onclick>ActivateWindow(videos,plugin://plugin.video.nanziowtv/?action=voce&amp;nome=LAST+MINUTE&amp;dentro=,return)</onclick>
 						<icon>nanziow_last_minute.png</icon>
@@ -547,6 +561,34 @@
 						<icon>nanziow_vod_2.png</icon>
 						<property name="desc">Film e serie on demand</property>
 						<visible>Skin.HasSetting(prima_vod)</visible>
+					</item>
+					<item>
+						<label>NOVITÀ</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=news&amp;action=mainlist,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/novità.PNG</icon>
+						<property name="desc">Le ultime novità di Stream4Me</property>
+						<visible>Skin.HasSetting(prima_novita)</visible>
+					</item>
+					<item>
+						<label>RICERCA GLOBALE</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=globalsearch&amp;action=Search&amp;mode=all,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/ricercaglobale.PNG</icon>
+						<property name="desc">Cerca contenuti in tutti i canali Stream4Me</property>
+						<visible>Skin.HasSetting(prima_ricerca)</visible>
+					</item>
+					<item>
+						<label>NOVITÀ</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=news&amp;action=mainlist,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/novità.PNG</icon>
+						<property name="desc">Le ultime novità di Stream4Me</property>
+						<visible>!Skin.HasSetting(prima_novita)</visible>
+					</item>
+					<item>
+						<label>RICERCA GLOBALE</label>
+						<onclick>ActivateWindow(videos,plugin://plugin.video.s4me/?channel=globalsearch&amp;action=Search&amp;mode=all,return)</onclick>
+						<icon>special://home/addons/plugin.video.nanziowtv/resources/media/ricercaglobale.PNG</icon>
+						<property name="desc">Cerca contenuti in tutti i canali Stream4Me</property>
+						<visible>!Skin.HasSetting(prima_ricerca)</visible>
 					</item>
 					<item>
 						<label>AGGIORNA</label>
