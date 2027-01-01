@@ -86,7 +86,6 @@ class TestSkin(unittest.TestCase):
             if ic.startswith("nanziow_"):
                 self.assertTrue(os.path.isfile(os.path.join(SKIN, "media", ic)), ic)
         self.assertGreaterEqual(inc.count("action=voce"), 6)   # le categorie dell'add-on
-<<<<<<< Updated upstream
         # Le tessere richieste sono definite nella skin e nell'ordine previsto.
         for voce in ("SQUADRA DEL CUORE", "NOVITÀ", "RICERCA GLOBALE"):
             self.assertEqual(inc.count("<label>" + voce + "</label>"), 2)
@@ -96,13 +95,6 @@ class TestSkin(unittest.TestCase):
         pos = [inc.index("<label>" + voce + "</label>") for voce in
                ("CANALI ITA MISTI", "SQUADRA DEL CUORE", "VOD", "NOVITÀ", "RICERCA GLOBALE")]
         self.assertEqual(pos, sorted(pos))
-=======
-        # la fila NANZIOW non deve avere scorciatoie a contenuti specifici
-        a = inc.index('name="WidgetListNanziow"')
-        blocco = inc[a:inc.find('<include name=', a + 10) if inc.find('<include name=', a + 10) > 0 else len(inc)]
-        for vietata in ("squadra", "stream4me", "eventi", "update_code"):
-            self.assertNotIn(vietata, blocco.lower())
->>>>>>> Stashed changes
 
     def test_i_colori_predefiniti_sono_completi(self):
         def nomi(f):
