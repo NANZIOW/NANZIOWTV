@@ -196,7 +196,7 @@
 				<texturefocus colordiffuse="button_focus">buttons/roundbutton-fo.png</texturefocus>
 				<texturenofocus />
 				<radioposx>44</radioposx>
-				<radioposy>4</radioposy>
+				<radioposy>44</radioposy>
 				<radiowidth>32</radiowidth>
 				<radioheight>32</radioheight>
 				<textureradioonfocus colordiffuse="white">$PARAM[icon]</textureradioonfocus>
