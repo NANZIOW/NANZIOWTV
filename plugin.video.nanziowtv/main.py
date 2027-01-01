@@ -627,14 +627,7 @@ def stream4me_installato():
         return False
 
 
-def voci_stream4me():
-    voci = [
-        ("NOVITÀ", "plugin://plugin.video.s4me/?channel=news&action=mainlist"),
-        # Apre direttamente la Ricerca Globale originale di Stream4Me.
-        ("RICERCA GLOBALE", "plugin://plugin.video.s4me/?channel=globalsearch&action=Search&mode=all"),
-        # Apre la lista Preferiti gestita da Stream4Me.
-        ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
-    ]
+def aggiungi_voci_stream4me(voci):
     icone_stream4me = {
         "NOVITÀ": "novità.PNG",
         "RICERCA GLOBALE": "ricercaglobale.PNG",
@@ -645,6 +638,21 @@ def voci_stream4me():
         immagine = icona(icone_stream4me.get(etichetta))
         item.setArt({"icon": immagine, "thumb": immagine, "fanart": fanart()} if immagine else {"fanart": fanart()})
         xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
+
+
+def voci_novita_ricerca():
+    aggiungi_voci_stream4me([
+        ("NOVITÀ", "plugin://plugin.video.s4me/?channel=news&action=mainlist"),
+        # Apre direttamente la Ricerca Globale originale di Stream4Me.
+        ("RICERCA GLOBALE", "plugin://plugin.video.s4me/?channel=globalsearch&action=Search&mode=all"),
+    ])
+
+
+def voci_stream4me():
+    # I Preferiti restano nella sezione Stream4Me.
+    aggiungi_voci_stream4me([
+        ("PREFERITI", "plugin://plugin.video.s4me/?channel=favorites&action=mainlist"),
+    ])
 
 
 def menu():
@@ -669,7 +677,9 @@ def menu():
     xbmcplugin.addDirectoryItem(HANDLE, build_url(action="squadra"), item, True)
     separatore("ON DEMAND")
     voci_sezione(VOCI_ON_DEMAND)
+    # Queste due schede seguono VOD, come richiesto; sono visibili se Stream4Me è installato.
     if stream4me_installato():
+        voci_novita_ricerca()
         separatore("STREAM4ME")
         voci_stream4me()
     separatore("TOOLS", azione="tools")  # si apre e mostra tutti gli strumenti
