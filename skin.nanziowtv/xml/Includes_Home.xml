@@ -401,6 +401,110 @@
 			</control>
 		</definition>
 	</include>
+	<include name="WidgetListPreferiti">
+		<param name="item_limit">20</param>
+		<param name="icon">$INFO[ListItem.Icon]</param>
+		<param name="icon_height">120</param>
+		<param name="additional_movie_items">false</param>
+		<param name="additional_tvshow_items">false</param>
+		<param name="visible">Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)</param>
+		<param name="browse">auto</param>
+		<definition>
+			<include content="CategoryLabel">
+				<param name="label">$PARAM[widget_header]</param>
+				<param name="list_id" value="$PARAM[list_id]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
+			<include content="BusyListSpinner">
+				<param name="list_id" value="$PARAM[list_id]"/>
+				<param name="visible" value="$PARAM[visible]"/>
+			</include>
+			<control type="fixedlist" id="$PARAM[list_id]">
+				<left>0</left>
+				<top>110</top>
+				<right>0</right>
+				<height>290</height>
+				<scrolltime tween="cubic" easing="out">400</scrolltime>
+				<orientation>horizontal</orientation>
+				<focusposition>2</focusposition>
+				<movement>2</movement>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>SetFocus($PARAM[list_id],0,absolute)</onback>
+				<preloaditems>2</preloaditems>
+				<visible>$PARAM[visible]</visible>
+				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+				<itemlayout width="340" height="340">
+					<control type="group">
+						<left>70</left>
+						<control type="image">
+							<width>300</width>
+							<height>200</height>
+							<texture border="30">nanziow_card.png</texture>
+						</control>
+						<control type="image">
+							<left>75</left>
+							<top>25</top>
+							<width>150</width>
+							<height>150</height>
+							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
+							<aspectratio>keep</aspectratio>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>212</top>
+							<width>300</width>
+							<height>44</height>
+							<label>$INFO[ListItem.Label]</label>
+							<font>font25_narrow</font>
+							<textcolor>grey</textcolor>
+							<shadowcolor>text_shadow</shadowcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+						</control>
+					</control>
+				</itemlayout>
+				<focusedlayout width="340" height="340">
+					<control type="group">
+						<depth>DepthContentPopout</depth>
+						<left>70</left>
+						<animation type="Focus">
+							<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="150,100" />
+						</animation>
+						<animation type="Unfocus">
+							<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="150,100" />
+						</animation>
+						<control type="image">
+							<width>300</width>
+							<height>200</height>
+							<texture border="30">nanziow_card_focus.png</texture>
+						</control>
+						<control type="image">
+							<left>75</left>
+							<top>25</top>
+							<width>150</width>
+							<height>150</height>
+							<texture fallback="DefaultFolder.png">$PARAM[icon]</texture>
+							<aspectratio>keep</aspectratio>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>212</top>
+							<width>300</width>
+							<height>44</height>
+							<label>$INFO[ListItem.Label]</label>
+							<font>font25_narrow</font>
+							<textcolor>white</textcolor>
+							<shadowcolor>text_shadow</shadowcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+						</control>
+					</control>
+				</focusedlayout>
+				<content>favourites://</content>
+			</control>
+		</definition>
+	</include>
 	
 	
 	

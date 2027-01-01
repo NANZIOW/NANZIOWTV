@@ -72,6 +72,10 @@
 							<param name="widget_header" value=""/>
 							<param name="list_id" value="18010"/>
 						</include>
+						<include content="WidgetListPreferiti">
+							<param name="widget_header" value="PREFERITI"/>
+							<param name="list_id" value="18020"/>
+						</include>
 					</control>
 				</control>
 			</control>

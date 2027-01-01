@@ -133,3 +133,16 @@ class TestDipendenzaSalvaschermo(unittest.TestCase):
         r = ET.parse(os.path.join(SKIN, "addon.xml")).getroot()
         richiesti = [i.get("addon") for i in r.find("requires").findall("import")]
         self.assertIn("screensaver.nanziowtv", richiesti)
+
+
+class TestRigaPreferiti(unittest.TestCase):
+    def test_riga_dei_preferiti_kodi_sotto_le_schede(self):
+        inc = leggi("xml", "Includes_Home.xml")
+        home = leggi("xml", "Home.xml")
+        self.assertIn('name="WidgetListPreferiti"', inc)
+        self.assertIn("<content>favourites://</content>", inc)
+        self.assertIn('content="WidgetListPreferiti"', home)
+        # sotto la riga delle schede, non sopra
+        self.assertLess(home.index('content="WidgetListNanziow"'), home.index('content="WidgetListPreferiti"'))
+        ids = re.findall(r'list_id" value="(\d+)"', home)
+        self.assertEqual(len(ids), len(set(ids)))
