@@ -40,29 +40,9 @@
 		<control type="image">
 			<description>Sfumatura in basso</description>
 			<depth>DepthBackground</depth>
-			<left>0</left><top>330</top><width>1920</width><height>750</height>
+			<left>0</left><top>300</top><width>1920</width><height>780</height>
 			<texture>nanziow_fade_bottom.png</texture>
 			<visible>!Player.HasMedia</visible>
-		</control>
-		<control type="group">
-			<description>Testo grande in alto (hero)</description>
-			<left>90</left>
-			<top>170</top>
-			<visible>!Player.HasMedia</visible>
-			<control type="label">
-				<left>0</left><top>0</top><width>1000</width><height>90</height>
-				<font>font60</font>
-				<textcolor>white</textcolor>
-				<shadowcolor>text_shadow</shadowcolor>
-				<label>NANZIOW TV</label>
-			</control>
-			<control type="label">
-				<left>0</left><top>85</top><width>1000</width><height>50</height>
-				<font>font32</font>
-				<textcolor>grey</textcolor>
-				<shadowcolor>text_shadow</shadowcolor>
-				<label>Tutto il tuo intrattenimento, in un unico posto</label>
-			</control>
 		</control>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
@@ -125,10 +105,10 @@
 				<control type="grouplist" id="700">
 					<orientation>horizontal</orientation>
 					<itemgap>0</itemgap>
-					<left>1440</left>
+					<left>1250</left>
 					<width>440</width>
 					<height>110</height>
-					<top>100</top>
+					<top>40</top>
 					<onup>700</onup>
 					<ondown>18000</ondown>
 					<onleft>700</onleft>
