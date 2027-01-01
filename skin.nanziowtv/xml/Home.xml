@@ -107,7 +107,7 @@
 					<itemgap>0</itemgap>
 					<left>1250</left>
 					<width>440</width>
-					<height>100</height>
+					<height>110</height>
 					<top>-10</top>
 					<onup>700</onup>
 					<ondown>18000</ondown>
@@ -132,7 +132,7 @@
 						<param name="icon" value="icons/search.png" />
 						<param name="label" value="$LOCALIZE[137]" />
 					</include>
-					<include content="NanziowIconButton">
+					<include content="IconButton">
 						<param name="control_id" value="803" />
 						<param name="onclick" value="Fullscreen" />
 						<param name="icon" value="icons/now-playing/fullscreen.png" />
