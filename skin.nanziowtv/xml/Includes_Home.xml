@@ -402,14 +402,19 @@
 				<param name="list_id" value="$PARAM[list_id]"/>
 				<param name="visible" value="$PARAM[visible]"/>
 			</include>
-			<control type="panel" id="$PARAM[list_id]">
+			<control type="fixedlist" id="$PARAM[list_id]">
 				<left>0</left>
 				<top>110</top>
 				<right>0</right>
 				<height>290</height>
-				<include content="WidgetListCommon">
-					<param name="list_id" value="$PARAM[list_id]"/>
-				</include>
+				<scrolltime tween="cubic" easing="out">400</scrolltime>
+				<orientation>horizontal</orientation>
+				<focusposition>2</focusposition>
+				<movement>2</movement>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onback>SetFocus($PARAM[list_id],0,absolute)</onback>
+				<preloaditems>2</preloaditems>
 				<visible>$PARAM[visible]</visible>
 				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
 				<itemlayout width="340" height="340">
