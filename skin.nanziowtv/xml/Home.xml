@@ -74,10 +74,105 @@
 							<param name="widget_header" value=""/>
 							<param name="list_id" value="18010"/>
 						</include>
-						<include content="WidgetListPreferiti">
-							<param name="widget_header" value="PREFERITI"/>
-							<param name="list_id" value="18020"/>
-						</include>
+					</control>
+					<control type="group" id="18030">
+						<description>Riga dei preferiti di Kodi</description>
+						<left>0</left>
+						<top>430</top>
+						<control type="label">
+							<left>70</left>
+							<top>0</top>
+							<width>900</width>
+							<height>44</height>
+							<font>font32</font>
+							<textcolor>white</textcolor>
+							<shadowcolor>text_shadow</shadowcolor>
+							<label>PREFERITI</label>
+							<visible>Integer.IsGreater(Container(18020).NumItems,0)</visible>
+						</control>
+						<control type="fixedlist" id="18020">
+							<left>0</left>
+							<top>48</top>
+							<right>0</right>
+							<height>220</height>
+							<orientation>horizontal</orientation>
+							<focusposition>2</focusposition>
+							<movement>2</movement>
+							<scrolltime tween="cubic" easing="out">400</scrolltime>
+							<preloaditems>2</preloaditems>
+							<onup>18010</onup>
+							<ondown>noop</ondown>
+							<onleft>noop</onleft>
+							<onright>noop</onright>
+							<itemlayout width="250" height="220">
+								<control type="group">
+									<left>70</left>
+									<control type="image">
+										<width>220</width>
+										<height>130</height>
+										<texture border="30">nanziow_card.png</texture>
+									</control>
+									<control type="image">
+										<left>50</left>
+										<top>10</top>
+										<width>120</width>
+										<height>110</height>
+										<texture fallback="DefaultFavourites.png">$INFO[ListItem.Icon]</texture>
+										<aspectratio>keep</aspectratio>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>134</top>
+										<width>220</width>
+										<height>40</height>
+										<label>$INFO[ListItem.Label]</label>
+										<font>font25_narrow</font>
+										<textcolor>grey</textcolor>
+										<shadowcolor>text_shadow</shadowcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+									</control>
+								</control>
+							</itemlayout>
+							<focusedlayout width="250" height="220">
+								<control type="group">
+									<left>70</left>
+									<depth>DepthContentPopout</depth>
+									<animation type="Focus">
+										<effect type="zoom" start="100" end="108" time="180" tween="sine" easing="inout" center="110,65" />
+									</animation>
+									<animation type="Unfocus">
+										<effect type="zoom" start="108" end="100" time="180" tween="sine" easing="inout" center="110,65" />
+									</animation>
+									<control type="image">
+										<width>220</width>
+										<height>130</height>
+										<texture border="30">nanziow_card_focus.png</texture>
+									</control>
+									<control type="image">
+										<left>50</left>
+										<top>10</top>
+										<width>120</width>
+										<height>110</height>
+										<texture fallback="DefaultFavourites.png">$INFO[ListItem.Icon]</texture>
+										<aspectratio>keep</aspectratio>
+									</control>
+									<control type="label">
+										<left>0</left>
+										<top>134</top>
+										<width>220</width>
+										<height>40</height>
+										<label>$INFO[ListItem.Label]</label>
+										<font>font25_narrow</font>
+										<textcolor>white</textcolor>
+										<shadowcolor>text_shadow</shadowcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+									</control>
+								</control>
+							</focusedlayout>
+							<content>favourites://</content>
+						</control>
 					</control>
 				</control>
 			</control>
@@ -212,7 +307,7 @@
 		<control type="label">
 			<description>Descrizione della tessera selezionata</description>
 			<depth>DepthBars</depth>
-			<left>90</left><top>820</top><width>1500</width><height>50</height>
+			<left>90</left><top>772</top><width>1500</width><height>44</height>
 			<font>font32</font>
 			<textcolor>grey</textcolor>
 			<shadowcolor>text_shadow</shadowcolor>

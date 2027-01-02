@@ -137,12 +137,14 @@ class TestDipendenzaSalvaschermo(unittest.TestCase):
 
 class TestRigaPreferiti(unittest.TestCase):
     def test_riga_dei_preferiti_kodi_sotto_le_schede(self):
-        inc = leggi("xml", "Includes_Home.xml")
         home = leggi("xml", "Home.xml")
-        self.assertIn('name="WidgetListPreferiti"', inc)
-        self.assertIn("<content>favourites://</content>", inc)
-        self.assertIn('content="WidgetListPreferiti"', home)
-        # sotto la riga delle schede, non sopra
-        self.assertLess(home.index('content="WidgetListNanziow"'), home.index('content="WidgetListPreferiti"'))
-        ids = re.findall(r'list_id" value="(\d+)"', home)
-        self.assertEqual(len(ids), len(set(ids)))
+        inc = leggi("xml", "Includes_Home.xml")
+        self.assertIn('id="18020"', home)
+        self.assertIn("<content>favourites://</content>", home)
+        # la lista si deve poter caricare anche quando e' vuota: niente <visible> che dipende dai suoi elementi
+        blocco = home[home.index('id="18020"'):home.index("<itemlayout", home.index('id="18020"'))]
+        self.assertNotIn("<visible>", blocco)
+        # si raggiunge dalla fila delle schede solo se ci sono preferiti
+        self.assertIn("Container(18020).NumItems", inc)
+        self.assertNotIn("WidgetListPreferiti", home + inc)
+        self.assertNotIn("FF009246", inc)          # niente bandiera sotto la scheda selezionata
